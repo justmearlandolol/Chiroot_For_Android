@@ -158,22 +158,27 @@ jobs:
             cp render-digest.log ci-reports/render-digest.log
           fi
 
-      # Publish the digest on a dedicated orphan branch: the contents API can read it even
-      # when artifact downloads are blocked, which makes the harness verifiable remotely.
-      - name: Publish render digest
+      # Publish the digest and the renders on a dedicated orphan branch. Artifact downloads
+      # are blocked in some review environments, but a git ref is always fetchable, so this
+      # makes the visual harness verifiable end to end.
+      - name: Publish render digest and renders
         if: always()
         continue-on-error: true
         shell: bash
         run: |
-          [ -f ci-reports/render-digest.log ] || exit 0
+          [ -f render-digest.log ] || exit 0
           cd "$RUNNER_TEMP"
-          git init -q digest
+          rm -rf digest && git init -q digest
           cd digest
-          cp "$GITHUB_WORKSPACE/ci-reports/render-digest.log" .
+          cp "$GITHUB_WORKSPACE/render-digest.log" .
+          if compgen -G "$GITHUB_WORKSPACE/recap-renders/*.png" > /dev/null; then
+            mkdir -p renders
+            cp "$GITHUB_WORKSPACE"/recap-renders/*.png renders/
+          fi
           git checkout -q -b ci-reports
-          git add render-digest.log
+          git add -A
           git -c user.name="github-actions" -c user.email="actions@github.com" \
-            commit -q -m "render digest for ${GITHUB_SHA::7}"
+            commit -q -m "recap renders for ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-reports
 
       - name: Upload build logs
