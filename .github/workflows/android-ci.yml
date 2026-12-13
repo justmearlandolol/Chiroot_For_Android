@@ -34,8 +34,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      # Compiler errors are mirrored into annotations so they are readable through
-      # the checks API even when raw job logs are not reachable.
+      # Compiler errors and failing tests are mirrored into annotations so they are
+      # readable through the checks API even when raw job logs are unreachable.
       - name: Unit tests
         shell: bash
         run: |
@@ -45,6 +45,7 @@ jobs:
           grep -E "^e: |error:|FAILURE:|Execution failed|Caused by:" unit-tests.log | head -40 | while IFS= read -r line; do
             echo "::error title=Kotlin/build::$line"
           done
+          python3 tools/report_test_failures.py
           exit $status
 
       - name: Assemble debug APK
