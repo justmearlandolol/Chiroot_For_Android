@@ -76,11 +76,11 @@ Base: `889f59f` (`main`)
 
 | Check | Result |
 |---|---|
-| `./gradlew testDebugUnitTest` (CI) | **Passed** — 5 test classes |
-| `./gradlew assembleDebug` (CI) | **Passed** — `app-debug.apk`, ~9.3 MB |
-| CI run | https://github.com/justmearlandolol/Chiroot_For_Android/actions/runs/49101442621 |
-| Artifacts | `chiroot-debug-apk` (9.3 MB), `unit-test-reports`, `build-logs` |
-| Commit verified | `9d62515` on `arena/1e565ea9-chiroot-for-android` |
+| `./gradlew testDebugUnitTest` (CI) | **Passed** — 5 test classes, 36 tests |
+| `./gradlew assembleDebug` (CI) | **Passed** — `app-debug.apk` |
+| CI run (latest, animation pass) | https://github.com/justmearlandolol/Chiroot_For_Android/actions/runs/49101826971 |
+| Artifacts | `chiroot-debug-apk`, `unit-test-reports`, `build-logs` |
+| Branch | `arena/1e565ea9-chiroot-for-android` (never pushed to `main`) |
 
 Test coverage by class:
 
