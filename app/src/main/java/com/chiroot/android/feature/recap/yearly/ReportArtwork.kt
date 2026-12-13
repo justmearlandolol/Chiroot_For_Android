@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntSize
 
@@ -170,51 +171,54 @@ fun TopSongStripes(progress: Float, modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
         drawRect(Color(0xFF2B2BFF))
         inDesignSpace { s, o ->
-            // Pass 1: blue/violet rings.
+            // Two interleaved tunnel passes give the reference's stripe cadence. Colours are
+            // opaque: stacking translucent rings produced a muddy grey that the reference
+            // never shows.
             TunnelRings.forEachIndexed { i, r ->
                 val t = (progress * 1.2f - i * 0.012f).coerceIn(0f, 1f)
                 if (t <= 0f) return@forEachIndexed
-                val color = when (i % 3) {
+                val color = when (i % 4) {
                     0 -> Color(0xFF2B2BFF)
-                    1 -> Color(0xFF7C5CFF)
-                    else -> Color(0xFF00DCC8)
+                    1 -> Color(0xFF00DCC8)
+                    2 -> Color(0xFF7C5CFF)
+                    else -> Color(0xFF19B3FF)
                 }
                 drawRoundRect(
-                    color = color.copy(alpha = TunnelOpacities[i] * t),
+                    color = color.copy(alpha = 0.92f * t),
                     topLeft = o + Offset(r.x, r.y) * s,
                     size = Size(r.w * s, r.h * s),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(r.radius * s),
                     style = Stroke(width = r.stroke * s)
                 )
             }
-            // Pass 2: tighter rings, half phase, cyan/azure.
             TunnelRings.forEachIndexed { i, r ->
-                val t = (progress * 1.2f - 0.06f - i * 0.012f).coerceIn(0f, 1f)
+                val t = (progress * 1.2f - 0.05f - i * 0.012f).coerceIn(0f, 1f)
                 if (t <= 0f) return@forEachIndexed
-                val scaled = Ring(
-                    r.x + 18f, r.y + 14f, r.w - 44f, r.h - 38f,
-                    r.stroke * 0.86f, (r.radius * 0.86f).coerceAtLeast(6f)
+                val shrunk = Ring(
+                    r.x + 20f, r.y + 16f, r.w - 52f, r.h - 44f,
+                    r.stroke * 0.8f, (r.radius * 0.8f).coerceAtLeast(6f)
                 )
-                val color = when (i % 3) {
-                    0 -> Color(0xFF19B3FF)
-                    1 -> Color(0xFF00DCC8)
-                    else -> Color(0xFF2B2BFF)
+                val color = when (i % 4) {
+                    0 -> Color(0xFF00E36B)
+                    1 -> Color(0xFFFFE600)
+                    2 -> Color(0xFF19B3FF)
+                    else -> Color(0xFF7C5CFF)
                 }
                 drawRoundRect(
-                    color = color.copy(alpha = TunnelOpacities[i] * 0.7f * t),
-                    topLeft = o + Offset(scaled.x, scaled.y) * s,
-                    size = Size(scaled.w * s, scaled.h * s),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(scaled.radius * s),
-                    style = Stroke(width = scaled.stroke * s)
+                    color = color.copy(alpha = 0.88f * t),
+                    topLeft = o + Offset(shrunk.x, shrunk.y) * s,
+                    size = Size(shrunk.w * s, shrunk.h * s),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(shrunk.radius * s),
+                    style = Stroke(width = shrunk.stroke * s)
                 )
             }
-            // Yellow stage wash: the reference keeps it translucent so the stripes read through.
+            // Yellow stage wash stays light so the bands keep their saturation.
             drawRect(
                 brush = Brush.verticalGradient(
                     listOf(
-                        Color(0xFFFFE600).copy(alpha = 0.62f),
-                        Color(0xFFFFD21F).copy(alpha = 0.52f),
-                        Color(0xFFF2B705).copy(alpha = 0.60f)
+                        Color(0xFFFFE600).copy(alpha = 0.30f),
+                        Color(0xFFFFD21F).copy(alpha = 0.22f),
+                        Color(0xFFF2B705).copy(alpha = 0.30f)
                     ),
                     startY = 0f,
                     endY = DesignH * s
@@ -275,42 +279,37 @@ fun VinylScene(
             ellipses.forEachIndexed { i, e ->
                 val t = (progress * 1.2f - i * 0.03f).coerceIn(0f, 1f)
                 if (t <= 0f) return@forEachIndexed
-                rotate(e.rotate, pivot = o + Offset(e.cx, e.cy) * s) {
-                    // Soft body: radial falloff approximates the SVG Gaussian blur.
-                    val centre = o + Offset(e.cx, e.cy) * s
-                    val radius = maxOf(e.rx, e.ry) * s * 1.25f
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            listOf(
-                                lerp(e.from, e.to, 0.15f).copy(alpha = e.opacity * t),
-                                e.from.copy(alpha = e.opacity * 0.85f * t),
-                                e.to.copy(alpha = 0f)
+                val centre = o + Offset(e.cx, e.cy) * s
+                rotate(e.rotate, pivot = centre) {
+                    // Soft disc: a circular radial gradient squashed on Y reproduces the SVG's
+                    // Gaussian-blurred ellipse. Drawing a hard Oval here would show corners,
+                    // which is exactly what the blurred reference does not have.
+                    scale(scaleX = 1f, scaleY = e.ry / e.rx, pivot = centre) {
+                        val radius = e.rx * s
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                0.00f to e.from.copy(alpha = e.opacity * t),
+                                0.55f to e.to.copy(alpha = e.opacity * 0.92f * t),
+                                0.82f to e.to.copy(alpha = e.opacity * 0.45f * t),
+                                1.00f to Color.Transparent
                             ),
-                            center = centre,
-                            radius = radius
-                        ),
-                        radius = radius,
-                        center = centre
-                    )
-                    // Elliptical body clipped to the ellipse so the disc keeps its shape.
-                    clipRect {
-                        drawOval(
-                            brush = Brush.linearGradient(
-                                listOf(e.from.copy(alpha = e.opacity * t), e.to.copy(alpha = e.opacity * t)),
-                                start = Offset((e.cx - e.rx) * s, (e.cy - e.ry) * s) + o,
-                                end = Offset((e.cx + e.rx) * s, (e.cy + e.ry) * s) + o
-                            ),
-                            topLeft = o + Offset(e.cx - e.rx, e.cy - e.ry) * s,
-                            size = Size(e.rx * 2f * s, e.ry * 2f * s)
+                            radius = radius,
+                            center = centre
                         )
                     }
-                    // Highlight ring, offset downward by 40 design units like the SVG group.
-                    drawOval(
-                        color = Color.White.copy(alpha = 0.5f * t),
-                        topLeft = o + Offset(e.cx - e.hlRx, e.cy + 40f - e.hlRy) * s,
-                        size = Size(e.hlRx * 2f * s, e.hlRy * 2f * s),
-                        style = Stroke(width = 7f * s)
-                    )
+                    // Highlight ring: three strokes of decreasing alpha stand in for the
+                    // blurred white ellipse stroke.
+                    val ringCentre = o + Offset(e.cx, e.cy + 40f) * s
+                    scale(scaleX = 1f, scaleY = e.hlRy / e.hlRx, pivot = ringCentre) {
+                        listOf(0.30f to 3.5f, 0.18f to 7f, 0.08f to 12f).forEach { (a, w) ->
+                            drawCircle(
+                                color = Color.White.copy(alpha = a * t),
+                                radius = e.hlRx * s,
+                                center = ringCentre,
+                                style = Stroke(width = w * s)
+                            )
+                        }
+                    }
                 }
             }
             // Bottom fade (SVG linearGradient rcfade): type legibility.

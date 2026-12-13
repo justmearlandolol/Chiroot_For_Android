@@ -69,7 +69,11 @@ fun MinutesSlide(
                 ) {
                     Text(
                         text = NumberFormat.thousands(recap.totalListeningMinutes),
-                        style = if (tight) ReportType.BigNumber.copy(fontSize = 74.sp) else ReportType.BigNumber,
+                        style = if (tight) {
+                            ReportType.BigNumber.copy(fontSize = 66.sp, lineHeight = 60.sp)
+                        } else {
+                            ReportType.BigNumber.copy(fontSize = 78.sp, lineHeight = 68.sp)
+                        },
                         color = Color.White,
                         maxLines = 1,
                         modifier = Modifier.semantics { heading() }
@@ -144,7 +148,7 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
             .fillMaxWidth()
             .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
             .border(1.5.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 11.dp)
+            .padding(horizontal = 11.dp, vertical = 11.dp)
     ) {
         ReportLabel(
             text = label,
@@ -324,7 +328,9 @@ fun TopArtistsSlide(
                     subtitle = "${NumberFormat.thousands(artist.listeningMinutes)} menit",
                     metric = "${NumberFormat.thousands(artist.plays)}x",
                     artworkFor = artworkTitle,
-                    modifier = Modifier.slideIn(animation.row(index + 1))
+                    modifier = Modifier
+                        .widthIn(max = 316.dp)
+                        .slideIn(animation.row(index + 1))
                 )
                 if (index < 4) Spacer(Modifier.height(13.dp))
             }
@@ -352,14 +358,14 @@ fun TopSongSlide(
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val stageWidth = maxWidth
-            val poster = if (stageWidth < 360.dp) 186.dp else 230.dp
+            val poster = if (stageWidth < 360.dp) 176.dp else 214.dp
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(118.dp))
+                Spacer(Modifier.height(104.dp))
                 ReportLabel(
                     text = "My Top Song",
                     style = ReportType.Kicker,

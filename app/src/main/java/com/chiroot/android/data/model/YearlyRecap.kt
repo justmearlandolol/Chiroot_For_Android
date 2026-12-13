@@ -82,7 +82,7 @@ data class YearlyRecap(
             loopSharePercent = 16.0,
             uniqueTrackCount = 5,
             uniqueArtistCount = 5,
-            totalAppMinutes = 9783,
+            totalAppMinutes = 9780,   // 163 jam, matching the published reference
             topTracks = listOf(
                 YearlyTrack(1, "t1", "Day 1", "HONNE", null, 876, 2628, 141, 29.0),
                 YearlyTrack(2, "t2", "Harvey", "Her's", null, 737, 2211, 0, 24.0),

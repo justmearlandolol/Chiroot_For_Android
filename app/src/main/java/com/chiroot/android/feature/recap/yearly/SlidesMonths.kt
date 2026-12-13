@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.chiroot.android.data.model.YearlyRecap
 import com.chiroot.android.ui.components.NumberFormat
 
@@ -83,7 +84,7 @@ fun MonthsSlide(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(162.dp)
+                    .height(178.dp)
                     .slideIn(animation.row(1)),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.Bottom
@@ -153,8 +154,8 @@ private fun MonthBar(
         Spacer(Modifier.height(6.dp))
         ReportLabel(
             text = label,
-            style = ReportType.BarLabel,
-            color = Color.White.copy(alpha = 0.78f),
+            style = ReportType.BarLabel.copy(fontSize = 8.6.sp, letterSpacing = 0.2.sp),
+            color = Color.White.copy(alpha = 0.82f),
             align = androidx.compose.ui.text.style.TextAlign.Center,
             maxLines = 1
         )
