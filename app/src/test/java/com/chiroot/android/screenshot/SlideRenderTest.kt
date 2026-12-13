@@ -20,7 +20,6 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
@@ -55,10 +54,15 @@ class SlideRenderTest {
             println("HARNESS_SKIPPED reason=renderSlides flag is not set")
             return
         }
-        val context = RuntimeEnvironment.getApplication()
-        val view = ComposeView(context).apply {
+        val activity = org.robolectric.Robolectric
+            .buildActivity(androidx.activity.ComponentActivity::class.java)
+            .setup()
+            .get()
+        activity.setTheme(android.R.style.Theme_Material_NoActionBar)
+        val view = ComposeView(activity).apply {
             setContent { ChirootTheme(darkTheme = true) { content() } }
         }
+        activity.setContentView(view)
         view.measure(
             android.view.View.MeasureSpec.makeMeasureSpec(widthPx, android.view.View.MeasureSpec.EXACTLY),
             android.view.View.MeasureSpec.makeMeasureSpec(heightPx, android.view.View.MeasureSpec.EXACTLY)
@@ -71,7 +75,12 @@ class SlideRenderTest {
         view.layout(0, 0, widthPx, heightPx)
 
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+        try {
+            view.draw(Canvas(bitmap))
+        } catch (t: Throwable) {
+            println("HARNESS_FAILURE name=$name ${t::class.java.simpleName}: ${t.message?.take(400)}")
+            throw t
+        }
 
         val dir = File("app/build/reports/recap-slides").apply { mkdirs() }
             .takeIf { it.canWrite() }
