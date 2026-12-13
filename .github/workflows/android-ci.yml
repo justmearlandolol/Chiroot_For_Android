@@ -67,10 +67,7 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          ./gradlew testDebugUnitTest \
-            --tests "com.chiroot.android.screenshot.SlideRenderTest" \
-            -Pchiroot.renderSlides=true \
-            --rerun-tasks --no-daemon --console=plain 2>&1 | tee render.log
+          ./gradlew renderSlides --no-daemon --console=plain 2>&1 | tee render.log
           echo "--- render output ---"
           grep -E "RENDERED_(COUNT|FILE)|rendered " render.log || true
           find . -name "*.png" -path "*recap-slides*" -exec ls -la {} \; || true

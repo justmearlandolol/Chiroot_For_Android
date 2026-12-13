@@ -39,6 +39,26 @@ android {
         buildConfig = true
     }
 
+    // Dedicated task for the visual harness so it never gets skipped as "up to date" and
+    // never runs as part of the fast unit-test suite.
+    tasks.register<Test>("renderSlides") {
+        group = "verification"
+        description = "Renders the nine recap slides to PNG with Robolectric (visual harness)."
+        val debugUnitTest = tasks.named<Test>("testDebugUnitTest")
+        dependsOn("assembleDebugUnitTest")
+        testClassesDirs = files(debugUnitTest.get().testClassesDirs)
+        classpath = debugUnitTest.get().classpath
+        include("**/SlideRenderTest.class")
+        systemProperty("chiroot.renderSlides", "true")
+        systemProperty("robolectric.graphicsMode", "NATIVE")
+        maxHeapSize = "2g"
+        outputs.upToDateWhen { false }
+        testLogging {
+            showStandardStreams = true
+            events("passed", "skipped", "failed")
+        }
+    }
+
     testOptions {
         unitTests {
             // Robolectric screenshot tests need merged resources and the manifest.
