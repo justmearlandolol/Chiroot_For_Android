@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -88,45 +89,55 @@ class SettingsViewModelTest {
     )
 
     @Test
-    fun themeChange_updatesUiState() = runTest {
+    fun themeChange_updatesUiState() = runTest(testDispatcher) {
         val viewModel = createViewModel()
+        // stateIn(WhileSubscribed) only emits while collected; subscribe first.
+        val collectJob = launch { viewModel.uiState.collect() }
+        advanceUntilIdle()
 
         viewModel.onThemeModeChange(ThemeMode.Light)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         assertEquals(ThemeMode.Light, viewModel.uiState.value.preferences.themeMode)
+        collectJob.cancel()
     }
 
     @Test
-    fun playerModeChange_updatesUiState() = runTest {
+    fun playerModeChange_updatesUiState() = runTest(testDispatcher) {
         val viewModel = createViewModel()
+        val collectJob = launch { viewModel.uiState.collect() }
+        advanceUntilIdle()
 
         viewModel.onPlayerModeChange(PlayerMode.Gramophone)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         assertEquals(
             PlayerMode.Gramophone,
             viewModel.uiState.value.preferences.playback.playerMode,
         )
+        collectJob.cancel()
     }
 
     @Test
-    fun playbackToggles_updateUiState() = runTest {
+    fun playbackToggles_updateUiState() = runTest(testDispatcher) {
         val viewModel = createViewModel()
+        val collectJob = launch { viewModel.uiState.collect() }
+        advanceUntilIdle()
 
         viewModel.onCoverArtInPlayerChange(false)
         viewModel.onAutoPlayChange(false)
         viewModel.onDisablePreloaderChange(true)
-        testDispatcher.scheduler.advanceUntilIdle()
+        advanceUntilIdle()
 
         val playback = viewModel.uiState.value.preferences.playback
         assertEquals(false, playback.coverArtInPlayer)
         assertEquals(false, playback.autoPlay)
         assertEquals(true, playback.disablePreloader)
+        collectJob.cancel()
     }
 
     @Test
-    fun defaultState_isSignedOutWithUnknownAdmin() = runTest {
+    fun defaultState_isSignedOutWithUnknownAdmin() = runTest(testDispatcher) {
         val viewModel = createViewModel()
 
         assertEquals(SessionState.SignedOut, viewModel.uiState.value.sessionState)

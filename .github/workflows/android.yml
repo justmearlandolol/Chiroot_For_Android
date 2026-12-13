@@ -44,6 +44,18 @@ jobs:
           grep -E "^e: |error:|FAILED|What went wrong|Execution failed|Unresolved reference" gradle-output.txt | head -60 | while IFS= read -r line; do
             echo "::error::$line"
           done
+          python3 - <<'PYEOF'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              try:
+                  root = ET.parse(path).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  for node in list(tc.iter('failure')) + list(tc.iter('error')):
+                      msg = (node.get('message') or node.text or '')[:800].replace('\n', ' | ')
+                      print(f"::error::{tc.get('classname')}#{tc.get('name')}: {msg}")
+          PYEOF
 
       - name: Upload build output on failure
         if: failure()
