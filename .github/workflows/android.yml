@@ -31,7 +31,23 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run unit tests and build debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest --stacktrace
+        run: |
+          set +e
+          ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest --stacktrace > gradle-output.txt 2>&1
+          status=$?
+          tail -n 200 gradle-output.txt
+          exit $status
+
+      - name: Upload build output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-output
+          path: |
+            gradle-output.txt
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
