@@ -23,12 +23,12 @@ import com.chiroot.android.data.model.YearlyTrack
 /**
  * Cover art shipped with the report.
  *
- * The five artworks used by the published yearly report (`day-1`, `harvey`, `smile`,
- * `sweet-boy`, `hymn-for-the-weekend`) are extracted from the `yearly-03.png` /
- * `yearly-05.png` renders at the largest size the package contains - the source
- * `covers/*.jpg` files were not part of the upload, and re-drawing them would be
- * inventing artwork. See `docs/ASSET_INTEGRATION.md` for provenance and the exact
- * extraction boxes.
+ * The five artworks used by the published yearly report (day-1, harvey, smile,
+ * sweet-boy, hymn-for-the-weekend) are extracted from the yearly-03 and yearly-05
+ * renders at the largest size the package contains. The source cover image files were
+ * not part of the upload, so the rendered pixels are the highest-fidelity source
+ * available; re-drawing them would be inventing artwork. See docs/ASSET_INTEGRATION.md
+ * for provenance and the exact extraction boxes.
  *
  * Only known report tracks get artwork. A real recap with other songs falls back to the
  * deterministic monogram tile, so we never show the wrong cover next to a title.
