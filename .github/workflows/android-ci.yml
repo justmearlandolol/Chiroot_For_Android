@@ -80,7 +80,9 @@ jobs:
         run: |
           set +e
           for attempt in 1 2 3; do
-            ./gradlew renderSlides --no-daemon --console=plain 2>&1 | tee render.log
+            ./gradlew renderSlides \
+              --no-daemon --max-workers=1 --console=plain \
+              -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee render.log
             status=${PIPESTATUS[0]}
             if [ "$status" -eq 0 ]; then break; fi
             if grep -q "429\|Could not resolve all artifacts" render.log; then
