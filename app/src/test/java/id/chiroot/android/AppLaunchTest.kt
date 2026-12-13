@@ -49,7 +49,10 @@ class AppLaunchTest {
         composeRule.onNodeWithTag("nav_library").performClick()
 
         composeRule.onNodeWithText("Your playlists").assertIsDisplayed()
+        // Below-fold LazyColumn items are only composed after scrolling.
+        composeRule.onNodeWithText("Liked songs").performScrollTo()
         composeRule.onNodeWithText("Liked songs").assertIsDisplayed()
+        composeRule.onNodeWithText("Downloads").performScrollTo()
         composeRule.onNodeWithText("Downloads").assertIsDisplayed()
     }
 }
