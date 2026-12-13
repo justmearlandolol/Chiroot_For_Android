@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntSize
 
@@ -281,34 +281,34 @@ fun VinylScene(
                 if (t <= 0f) return@forEachIndexed
                 val centre = o + Offset(e.cx, e.cy) * s
                 rotate(e.rotate, pivot = centre) {
-                    // Soft disc: a circular radial gradient squashed on Y reproduces the SVG's
-                    // Gaussian-blurred ellipse. Drawing a hard Oval here would show corners,
-                    // which is exactly what the blurred reference does not have.
-                    scale(scaleX = 1f, scaleY = e.ry / e.rx, pivot = centre) {
-                        val radius = e.rx * s
-                        drawCircle(
+                    // Clip to the ellipse first, then paint a radial gradient inside it: the
+                    // gradient supplies the blur-like falloff, the clip guarantees the disc
+                    // shape. Painting the gradient without a clip produced a crescent.
+                    val ovalTopLeft = o + Offset(e.cx - e.rx, e.cy - e.ry) * s
+                    val ovalSize = Size(e.rx * 2f * s, e.ry * 2f * s)
+                    clipPath(Path().apply { addOval(Rect(ovalTopLeft, ovalSize)) }) {
+                        drawOval(
                             brush = Brush.radialGradient(
                                 0.00f to e.from.copy(alpha = e.opacity * t),
-                                0.55f to e.to.copy(alpha = e.opacity * 0.92f * t),
-                                0.82f to e.to.copy(alpha = e.opacity * 0.45f * t),
-                                1.00f to Color.Transparent
+                                0.62f to e.to.copy(alpha = e.opacity * 0.95f * t),
+                                0.88f to e.to.copy(alpha = e.opacity * 0.55f * t),
+                                1.00f to e.to.copy(alpha = e.opacity * 0.10f * t)
                             ),
-                            radius = radius,
-                            center = centre
+                            topLeft = ovalTopLeft,
+                            size = ovalSize
                         )
                     }
                     // Highlight ring: three strokes of decreasing alpha stand in for the
                     // blurred white ellipse stroke.
-                    val ringCentre = o + Offset(e.cx, e.cy + 40f) * s
-                    scale(scaleX = 1f, scaleY = e.hlRy / e.hlRx, pivot = ringCentre) {
-                        listOf(0.30f to 3.5f, 0.18f to 7f, 0.08f to 12f).forEach { (a, w) ->
-                            drawCircle(
-                                color = Color.White.copy(alpha = a * t),
-                                radius = e.hlRx * s,
-                                center = ringCentre,
-                                style = Stroke(width = w * s)
-                            )
-                        }
+                    val ringTopLeft = o + Offset(e.cx - e.hlRx, e.cy + 40f - e.hlRy) * s
+                    val ringSize = Size(e.hlRx * 2f * s, e.hlRy * 2f * s)
+                    listOf(0.32f to 3.5f, 0.20f to 7f, 0.09f to 13f).forEach { (a, w) ->
+                        drawOval(
+                            color = Color.White.copy(alpha = a * t),
+                            topLeft = ringTopLeft,
+                            size = ringSize,
+                            style = Stroke(width = w * s)
+                        )
                     }
                 }
             }
@@ -389,6 +389,3 @@ internal fun designScale(canvas: IntSize): Float =
 /** Rect helper kept tiny; used by tests that assert cropping math. */
 internal fun centerCropOffset(canvas: IntSize, scale: Float): Offset =
     Offset((canvas.width - DesignW * scale) / 2f, (canvas.height - DesignH * scale) / 2f)
-
-private fun Path.unused() = Unit
-private fun offsetBy(rect: Rect, d: Offset) = rect.translate(d)
