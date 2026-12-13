@@ -49,7 +49,7 @@ class AppLaunchTest {
         composeRule.onNodeWithTag("nav_library").performClick()
 
         // Only the above-fold LazyColumn content is composed without scrolling.
-        composeRule.onNodeWithText("Library").assertIsDisplayed()
+        // ("Library" also matches the bottom-nav label, so it is not asserted here.)
         composeRule.onNodeWithText("Your playlists").assertIsDisplayed()
         composeRule.onNodeWithText("See all").assertIsDisplayed()
     }
