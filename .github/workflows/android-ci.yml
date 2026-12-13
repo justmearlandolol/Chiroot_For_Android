@@ -59,6 +59,28 @@ jobs:
           done
           exit $status
 
+      # Optional visual harness: renders the nine slides with Robolectric so the native
+      # output can be compared to yearly-01..09.png. Never fails the build - rendering
+      # problems are surfaced as a warning, not as a red pipeline.
+      - name: Render recap slides (visual harness)
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          ./gradlew testDebugUnitTest \
+            --tests "com.chiroot.android.screenshot.SlideRenderTest" \
+            -Dchiroot.renderSlides=true \
+            --no-daemon --console=plain 2>&1 | tee render.log
+          ls -la app/build/reports/recap-slides || true
+
+      - name: Upload recap slide renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recap-slide-renders
+          path: app/build/reports/recap-slides
+          if-no-files-found: ignore
+
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
