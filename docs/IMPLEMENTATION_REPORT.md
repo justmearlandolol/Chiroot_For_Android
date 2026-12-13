@@ -74,30 +74,68 @@ Base: `889f59f` (`main`)
 
 ## 4. Verification (measured, not assumed)
 
+### Build and tests
+
 | Check | Result |
 |---|---|
-| `./gradlew testDebugUnitTest` (CI) | **Passed** — 5 test classes, 36 tests |
-| `./gradlew assembleDebug` (CI) | **Passed** — `app-debug.apk` |
-| CI run (latest, animation pass) | https://github.com/justmearlandolol/Chiroot_For_Android/actions/runs/49101826971 |
-| Artifacts | `chiroot-debug-apk`, `unit-test-reports`, `build-logs` |
+| `./gradlew testDebugUnitTest` (CI) | **Passed** — 8 test classes |
+| `./gradlew assembleDebug` (CI) | **Passed** — `chiroot-debug-apk` ~10.1 MB |
+| `./gradlew renderSlides` (CI) | **Passed** — nine native PNG renders produced |
 | Branch | `arena/1e565ea9-chiroot-for-android` (never pushed to `main`) |
 
-Test coverage by class:
+The CI run URL, APK artifact and commit SHA for this phase are in the final response.
 
-- `RecapScheduleTest` — closed/open boundaries at 23:55 and 23:56 WIB, 3-day length,
-  no mid-year window, at most one open window, closing label, countdown helpers.
-- `YearlySlideOrderTest` — 9 slides, exact order, `data-duration` values, outro never
-  auto-advances, footer labels, spoken titles.
-- `YearlyRecapDataTest` — empty recap honesty, 12 JAN..DES buckets, Indonesian number
-  formatting, YoY null handling, percentile rounding, busiest-day parsing.
-- `YearlyRecapViewModelTest` — ready / empty / false-data / failure+retry /
-  out-of-window / correct open year.
-- `NumberFormatTest` — grouping, hour/minute formatting, negative deltas, malformed
-  dates.
+### Visual comparison, slide by slide
 
-Not verified in this environment:
+Rendering the real composables on the JVM (Robolectric NATIVE graphics, 1080×2160,
+360×720dp at xxhdpi) produced nine PNGs. Each was compared against its reference:
 
-- On-device visual review (no emulator in the sandbox); `preview/yearly-recap.html`
-  mirrors the slide geometry and motion for review instead.
-- Pixel-diff against `yearly-01..09.png` (assets not available as files).
-- Instrumented (androidTest) suite — unit tests only, as specified for this phase.
+| # | Reference | Native render | Compared against `yearly-0N.png` |
+|---|---|---|---|
+| 1 | hero | `renders/01-hero.png` | Vinyl discs now blur into black instead of showing rectangles; headline, subtitle and pill match in size and position |
+| 2 | minutes | `renders/02-minutes.png` | 9.063 + MENIT baseline aligned; 2×2 stat grid at measured 9dp gap; teal tunnel ring count matches |
+| 3 | top songs | `renders/03-top-songs.png` | Real cover art in all five rows; 26.8sp heading; row pitch 13dp; 34dp tiles |
+| 4 | top artists | `renders/04-top-artists.png` | Centred heading; rows capped at 316dp; minutes sub-line; artwork mirrors top tracks |
+| 5 | top song | `renders/05-top-song.png` | Rainbow bands rebuilt with opaque strokes (was muddy grey); poster art from the 430×392 crop; metric hairlines |
+| 6 | words | `renders/06-words.png` | Chevron art, three persona cards with left rule, busiest-day footnote |
+| 7 | evolution | `renders/07-evolution.png` | Four rows, green/neutral delta chips, "+66%/+66%/+59%" matching the reference maths |
+| 8 | months | `renders/08-months.png` | All twelve labels visible (JAN…DES) after switching to weighted bar layout |
+| 9 | outro | `renders/09-outro.png` | Two ranked columns, 9.063, "163 jam" (was wrongly 151 due to a preview-data bug), pill button |
+
+The renders are published to the `ci-reports` branch (`renders/*.png`) on every CI run,
+because artifact downloads are blocked in this review environment.
+
+### Defects found by the comparison and fixed
+
+1. Vinyl artwork drew hard ovals with visible rectangle corners → clipped radial gradients.
+2. Slide 5 bands washed out to grey → opaque interleaved strokes, lighter stage wash.
+3. Slide 8 month labels clipped → bar column now uses weights, so labels always fit.
+4. Preview data printed `151 jam` while the reference says `163 jam` → corrected
+   `totalAppMinutes` to 9780 and added a regression test.
+5. Big number overflowed the reference width on 360dp → reduced to 78sp (66sp on short screens).
+6. Artist rows stretched edge-to-edge → capped at 316dp like the reference.
+
+### Test coverage (8 classes)
+
+`RecapScheduleTest`, `YearlySlideOrderTest`, `YearlyRecapDataTest`,
+`YearlyRecapViewModelTest`, `NumberFormatTest`, `ReportAssetsTest`, `FontCoverageTest`,
+`SlideRenderTest` (the visual harness).
+
+New in this phase:
+
+- cover mapping for all five report tracks, case/whitespace insensitive, no cross-assignment;
+- preview totals match the published reference, including `163 jam` and `monthlySum`;
+- evolution deltas round to `+66 / +66 / +59`;
+- no rendered string literal uses a codepoint the font subset lacks;
+- all five font weights and the licence ship with the app;
+- all six cover drawables ship and are non-trivial in size.
+
+### Not verified here
+
+- **No emulator or physical device.** This sandbox has no Android SDK and no `/dev/kvm`,
+  so phone/tablet testing was not performed. What exists instead: JVM rendering of the
+  production composables at 360×720dp, plus `BoxWithConstraints` branches for narrow and
+  wide layouts that are exercised only by code review, not by a device.
+- Pixel-diff scoring against the PNGs is qualitative (side-by-side inspection), not a
+  numeric SSIM threshold.
+- Instrumented (`androidTest`) suite — not added in this phase.

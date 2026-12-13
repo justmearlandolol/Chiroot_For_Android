@@ -1,5 +1,11 @@
 package com.chiroot.android.feature.settings
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -250,6 +256,10 @@ private fun SettingsBody(
                     color = ChirootColors.TextTertiary,
                     style = MaterialTheme.typography.bodySmall
                 )
+                Spacer(Modifier.height(6.dp))
+                // OFL 1.1 requires the copyright notice and licence to travel with the font;
+                // making it reachable in-app is how that requirement is met here.
+                FontLicenceRow()
             }
         }
 
@@ -265,6 +275,73 @@ private fun SettingsBody(
                 }
             }
         }
+    }
+}
+
+/**
+ * Expands the bundled SIL Open Font License text for Plus Jakarta Sans.
+ *
+ * The full licence lives in `res/raw/font_license.txt` and is bundled into the APK, so the
+ * notice cannot drift from the shipped font.
+ */
+@Composable
+private fun FontLicenceRow() {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Lisensi font",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "Plus Jakarta Sans · SIL Open Font License 1.1",
+                    color = ChirootColors.TextTertiary,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Text(
+                text = if (expanded) "Tutup" else "Lihat",
+                color = ChirootColors.Gold,
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
+        if (expanded) {
+            FontLicenceText()
+        }
+    }
+}
+
+/** Loads the licence from resources; kept separate so previews can stub it. */
+@Composable
+private fun FontLicenceText() {
+    val context = LocalContext.current
+    val text = remember {
+        runCatching {
+            context.resources.openRawResource(com.chiroot.android.R.raw.font_license)
+                .bufferedReader()
+                .use { it.readText() }
+        }.getOrDefault("Lisensi font tidak dapat dimuat.")
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(max = 260.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(top = 8.dp)
+    ) {
+        Text(
+            text = text,
+            color = ChirootColors.TextTertiary,
+            style = MaterialTheme.typography.bodySmall
+        )
     }
 }
 
