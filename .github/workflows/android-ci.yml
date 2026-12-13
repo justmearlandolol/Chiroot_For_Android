@@ -87,8 +87,7 @@ jobs:
           set +e
           for attempt in 1 2 3; do
             ./gradlew renderSlides \
-              --no-daemon --max-workers=1 --console=plain \
-              -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee render.log
+              --no-daemon --max-workers=1 --console=plain 2>&1 | tee render.log
             status=${PIPESTATUS[0]}
             if [ "$status" -eq 0 ]; then break; fi
             if grep -q "429\|Could not resolve all artifacts" render.log; then
@@ -102,7 +101,9 @@ jobs:
           # a filtered digest can.
           {
             echo "== summary =="
-            grep -E "renderSlides|SlideRenderTest|HARNESS_|BUILD (SUCCESSFUL|FAILED)|daemon|OutOfMemory|What went wrong|Caused by|Exception" render.log | tail -120
+            head -40 render.log
+            echo "== signals =="
+            grep -E "renderSlides|SlideRenderTest|HARNESS_|BUILD (SUCCESSFUL|FAILED)|daemon|OutOfMemory|What went wrong|Caused by|Exception|robolectric-offline" render.log | tail -150
             echo "== test xml =="
             python3 tools/summarise_render.py 2>/dev/null | head -80
           } > render-digest.log || true

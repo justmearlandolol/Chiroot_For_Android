@@ -47,7 +47,10 @@ class SlideRenderTest {
     private val recap = YearlyRecap.placeholderPreview
 
     private fun capture(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
-        if (System.getProperty("chiroot.renderSlides") != "true") return
+        if (System.getProperty("chiroot.renderSlides") != "true") {
+            println("HARNESS_SKIPPED reason=chiroot.renderSlides is not true")
+            return
+        }
         composeRule.setContent { ChirootTheme(darkTheme = true) { content() } }
         composeRule.waitForIdle()
         val bitmap: Bitmap = try {
