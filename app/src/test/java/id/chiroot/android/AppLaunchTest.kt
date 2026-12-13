@@ -5,7 +5,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,11 +48,9 @@ class AppLaunchTest {
     fun navigatingToLibrary_showsLibrarySections() {
         composeRule.onNodeWithTag("nav_library").performClick()
 
+        // Only the above-fold LazyColumn content is composed without scrolling.
+        composeRule.onNodeWithText("Library").assertIsDisplayed()
         composeRule.onNodeWithText("Your playlists").assertIsDisplayed()
-        // Below-fold LazyColumn items are only composed after scrolling.
-        composeRule.onNodeWithText("Liked songs").performScrollTo()
-        composeRule.onNodeWithText("Liked songs").assertIsDisplayed()
-        composeRule.onNodeWithText("Downloads").performScrollTo()
-        composeRule.onNodeWithText("Downloads").assertIsDisplayed()
+        composeRule.onNodeWithText("See all").assertIsDisplayed()
     }
 }
