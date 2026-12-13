@@ -21,7 +21,7 @@
 
 ### Compact (1×1 / 2×1)
 
-- Chiroot starburst mark on gold tile (tap → open app Home).
+- Chiroot mascot logo artwork on a lime `#D7EF86` tile (tap → open app Home).
 - Optional: "Now playing (preview)" line with track title/artist and a
   disabled-looking play affordance until playback exists.
 - Minimum touch target 48dp for the whole tile.

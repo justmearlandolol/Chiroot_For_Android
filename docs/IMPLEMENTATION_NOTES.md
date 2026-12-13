@@ -115,6 +115,16 @@ No purple, no glassmorphism, no excessive gradients. Central tokens in
 `core/designsystem/` (colors, typography, spacing/radii). Light theme tokens
 exist so Light/System modes are fully functional, with Dark as the target.
 
+## Logo & launcher icon
+
+The Chiroot mascot artwork (black starburst with eyes on lime `#D7EF86`)
+is the app logo: adaptive launcher icon uses the lime as background color
+with a safe-zone-scaled PNG foreground; pre-26 devices get density-scaled
+PNG mipmaps (mdpi–xxxhdpi) with the artwork baked in. The same artwork is
+shown in-app (`ChirootLogoMark`, `drawable-nodpi/chiroot_logo.png`) on the
+Settings Akun avatar and the About Chiroot card. The in-app UI palette stays
+black-and-gold; the lime appears only in the logo artwork itself.
+
 ## Accessibility
 
 Content descriptions on icons/nav, 48dp minimum touch targets for icon

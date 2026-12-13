@@ -68,8 +68,7 @@ fun AboutTab(
                 ) {
                     ChirootLogoMark(
                         modifier = Modifier.size(32.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
+                        )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {

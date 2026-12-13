@@ -1,4 +1,5 @@
 <resources>
-    <!-- Launcher icon background: Chiroot gold. -->
-    <color name="ic_launcher_background">#F5C542</color>
+    <!-- Launcher icon background: Chiroot logo lime, so the adaptive icon
+         blends seamlessly with the logo artwork. -->
+    <color name="ic_launcher_background">#D7EF86</color>
 </resources>

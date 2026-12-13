@@ -126,7 +126,6 @@ private fun SignedInAccountContent(
             ) {
                 ChirootLogoMark(
                     modifier = Modifier.size(40.dp),
-                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
