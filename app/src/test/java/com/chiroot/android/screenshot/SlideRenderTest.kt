@@ -93,7 +93,7 @@ class SlideRenderTest {
 
     // Compose's clock is driven manually: the slides contain real animations, so the
     // default "wait until idle" would never settle in a JVM test.
-    @get:org.junit.Before
+    @org.junit.Before
     fun pauseComposeClock() {
         composeRule.mainClock.autoAdvance = false
     }
