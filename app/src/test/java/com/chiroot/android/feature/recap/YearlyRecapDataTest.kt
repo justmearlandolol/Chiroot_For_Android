@@ -27,7 +27,8 @@ class YearlyRecapDataTest {
     fun `preview data is flagged and complete enough to render every slide`() {
         val preview = YearlyRecap.placeholderPreview
         assertTrue(preview.hasEnoughData)
-        assertEquals(9, preview.monthlyMinutes.size)
+        // 12 monthly buckets (JAN..DES) for the yearly "Month by Month" slide.
+        assertEquals(12, preview.monthlyMinutes.size)
         assertEquals(2025, preview.year)
         assertEquals(preview.topTracks.first(), preview.topTrack)
     }
