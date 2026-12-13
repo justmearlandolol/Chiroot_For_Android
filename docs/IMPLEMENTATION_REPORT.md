@@ -72,10 +72,32 @@ Base: `889f59f` (`main`)
 4. No listening-event / app-session tables confirmed in Supabase ⇒ recap returns the
    designed empty state until the backend contract lands.
 
-## 4. Verification
+## 4. Verification (measured, not assumed)
 
-- Unit tests: 5 classes covering window boundaries, slide order/durations, formatting,
-  empty-state honesty, and view-model states.
-- Build: verified through GitHub Actions (`Android CI`), see the run URL in the
-  final response.
-- Manual UI review: `preview/yearly-recap.html` mirrors slide geometry and motion.
+| Check | Result |
+|---|---|
+| `./gradlew testDebugUnitTest` (CI) | **Passed** — 5 test classes |
+| `./gradlew assembleDebug` (CI) | **Passed** — `app-debug.apk`, ~9.3 MB |
+| CI run | https://github.com/justmearlandolol/Chiroot_For_Android/actions/runs/49101442621 |
+| Artifacts | `chiroot-debug-apk` (9.3 MB), `unit-test-reports`, `build-logs` |
+| Commit verified | `9d62515` on `arena/1e565ea9-chiroot-for-android` |
+
+Test coverage by class:
+
+- `RecapScheduleTest` — closed/open boundaries at 23:55 and 23:56 WIB, 3-day length,
+  no mid-year window, at most one open window, closing label, countdown helpers.
+- `YearlySlideOrderTest` — 9 slides, exact order, `data-duration` values, outro never
+  auto-advances, footer labels, spoken titles.
+- `YearlyRecapDataTest` — empty recap honesty, 12 JAN..DES buckets, Indonesian number
+  formatting, YoY null handling, percentile rounding, busiest-day parsing.
+- `YearlyRecapViewModelTest` — ready / empty / false-data / failure+retry /
+  out-of-window / correct open year.
+- `NumberFormatTest` — grouping, hour/minute formatting, negative deltas, malformed
+  dates.
+
+Not verified in this environment:
+
+- On-device visual review (no emulator in the sandbox); `preview/yearly-recap.html`
+  mirrors the slide geometry and motion for review instead.
+- Pixel-diff against `yearly-01..09.png` (assets not available as files).
+- Instrumented (androidTest) suite — unit tests only, as specified for this phase.
