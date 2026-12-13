@@ -95,25 +95,9 @@ jobs:
         shell: bash
         run: |
           echo "--- render task result ---"
-          grep -E "renderSlides|SlideRenderTest|RENDERED|BUILD (SUCCESSFUL|FAILED)|Task .*renderSlides" render.log | tail -20 || true
-          echo "--- render test results ---"
-          for f in app/build/test-results/renderSlides/*.xml; do
-            [ -e "$f" ] || continue
-            echo "FILE $f"
-            grep -oE "<testsuite [^>]*" "$f" | head -2
-            python3 - "$f" <<'EOF' || true
-import re, sys, html
-xml = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-for m in re.finditer(r'<testcase[^>]*name="([^"]+)"', xml):
-    print("  case:", html.unescape(m.group(1)))
-for m in re.finditer(r'<(failure|error)[^>]*message="([^"]{0,400})"', xml):
-    print("  FAIL:", html.unescape(m.group(2))[:350])
-out = re.search(r'<system-out><!\[CDATA\[(.{0,3000})', xml, re.S)
-if out:
-    keep = [l for l in out.group(1).splitlines() if 'recap-slides' in l or 'RENDER' in l or 'Exception' in l]
-    print("  stdout:", " | ".join(keep[:8]))
-EOF
-          done
+          grep -E "renderSlides|SlideRenderTest|HARNESS_|BUILD (SUCCESSFUL|FAILED)" render.log | tail -25 || true
+          echo "--- render results ---"
+          python3 tools/summarise_render.py || true
           echo "--- render status file ---"
           find . -name "_render-status.txt" -print -exec cat {} \; 2>/dev/null || true
 
