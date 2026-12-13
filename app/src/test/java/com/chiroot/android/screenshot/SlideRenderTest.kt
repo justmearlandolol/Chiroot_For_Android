@@ -59,8 +59,7 @@ class SlideRenderTest {
         out.outputStream().use { stream ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
         }
-        println("rendered ${out.absolutePath} (${out.length()} bytes)")
-        renderedFiles.add(out.absolutePath)
+        renderedFiles.add("${out.absolutePath} (${out.length()} bytes)")
     }
 
     private fun settled() = SlideAnimation(reduceMotion = true)
@@ -68,8 +67,15 @@ class SlideRenderTest {
     @org.junit.After
     fun reportRenders() {
         if (System.getProperty("chiroot.renderSlides") != "true") return
-        println("RENDERED_COUNT=${renderedFiles.size}")
-        renderedFiles.forEach { println("RENDERED_FILE=$it") }
+        val report = File("app/build/reports/recap-slides").apply { mkdirs() }
+            .resolve("_render-status.txt")
+        report.writeText(
+            buildString {
+                appendLine("rendered=${renderedFiles.size}/9")
+                appendLine("graphicsMode=${System.getProperty("robolectric.graphicsMode")}")
+                renderedFiles.forEach { appendLine(it) }
+            }
+        )
     }
 
     private val renderedFiles = mutableListOf<String>()
