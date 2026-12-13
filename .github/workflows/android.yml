@@ -21,7 +21,9 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
+          ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android-sdk}"
           echo "ANDROID_HOME=$ANDROID_HOME"
+          export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
           yes | sdkmanager --licenses || true
 
