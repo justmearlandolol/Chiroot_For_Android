@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chiroot · Yearly Recap (Live Preview)</title>
+<style>
+  :root{
+    --ink:#08080A; --surface:#101012; --elev:#17171A; --high:#1F1F23; --outline:#2A2A2F;
+    --warm:#F6F1E7; --sec:#9C978C; --ter:#6E6A62;
+    --gold:#E9B949; --gold-bright:#F6CE72; --gold-deep:#9C7626; --on-gold:#1A1408;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; background:#050506; color:var(--warm);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #stage{width:100%; height:100%; display:flex; align-items:center; justify-content:center}
+  /* 9:19.5 phone canvas so the preview matches the PNG references */
+  #device{
+    position:relative; width:min(100vw, 420px); height:min(100vh, 900px);
+    aspect-ratio: 9 / 19.5; max-height:100vh;
+    overflow:hidden; border-radius: 0; background:#000;
+    box-shadow: 0 30px 80px rgba(0,0,0,.8);
+  }
+  @media (min-width:520px) and (min-height:760px){
+    #device{border-radius:34px; border:1px solid #1c1c20}
+  }
+  .slide{position:absolute; inset:0; opacity:0; transition:opacity .32s ease, transform .32s cubic-bezier(.22,.61,.36,1); transform:translateX(18%); pointer-events:none; overflow:hidden}
+  .slide.active{opacity:1; transform:none; pointer-events:auto; z-index:2}
+  .slide.exit-left{transform:translateX(-14%)}
+
+  /* chrome */
+  .rail{position:absolute; top:calc(10px + env(safe-area-inset-top)); left:20px; right:20px; display:flex; gap:4px; z-index:20}
+  .seg{height:3px; flex:1; background:rgba(255,255,255,.26); cursor:pointer; transition:background .2s}
+  .seg.on{background:rgba(255,255,255,.96)}
+  .chrome{position:absolute; top:calc(24px + env(safe-area-inset-top)); right:10px; display:flex; gap:6px; z-index:22}
+  .chipbtn{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.34);display:grid;place-items:center;cursor:pointer;border:0;color:#fff}
+  .chipbtn svg{width:15px;height:15px}
+  .foot{position:absolute; left:20px; right:20px; bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:0; z-index:20}
+  .star{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.32);display:grid;place-items:center}
+  .star svg{width:13px;height:13px;fill:#fff}
+  .hint{flex:1;text-align:center;font-size:10px;letter-spacing:1.2px;color:rgba(255,255,255,.7);font-weight:500}
+  .label{flex:1;text-align:right;font-size:10px;letter-spacing:1.4px;font-weight:700;color:rgba(255,255,255,.88);text-transform:uppercase}
+
+  /* hero */
+  .vinyl{position:absolute; inset:-10% -20%; background:
+    radial-gradient(closest-side at 78% 26%, rgba(216,27,96,.42), transparent 70%),
+    radial-gradient(closest-side at 88% 44%, rgba(255,112,67,.30), transparent 72%),
+    radial-gradient(closest-side at 12% 74%, rgba(233,30,99,.26), transparent 70%);
+    filter:blur(6px);
+  }
+  .grooves{position:absolute; inset:0; background:
+    repeating-radial-gradient(circle at 78% 26%, rgba(255,255,255,.05) 0 1px, transparent 1px 46px);}
+  .hero-copy{position:absolute; left:26px; right:26px; bottom:74px; z-index:3}
+  .eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:rgba(255,255,255,.94);margin-bottom:20px}
+  .display{font-size:76px;line-height:.92;font-weight:900;letter-spacing:-2px;margin:0}
+  .hero-sub{margin-top:18px;font-size:14px;font-weight:500;color:rgba(255,255,255,.94)}
+  .pill{display:inline-block;margin-top:18px;padding:10px 16px;border:1px solid rgba(255,255,255,.38);border-radius:30px;font-size:11px;font-weight:700;letter-spacing:.7px;color:rgba(255,255,255,.96)}
+
+  /* minutes */
+  .tunnel{position:absolute;inset:0;background:linear-gradient(#062E2C,#0B3B3A 60%,#000)}
+  .ring{position:absolute;left:50%;top:28%;transform:translate(-50%,-28%);border-radius:11%}
+  .minutes-card{position:absolute;inset:16px 16px 70px;border-radius:26px;background:rgba(6,46,44,.5);padding:18px;display:flex;flex-direction:column;z-index:3}
+  .big{font-size:74px;font-weight:900;letter-spacing:-2px;line-height:1}
+  .big-unit{font-size:14px;letter-spacing:2px;font-weight:700;margin-left:10px;padding-bottom:12px}
+  .m-sub{font-size:13px;line-height:1.5;color:rgba(255,255,255,.92);margin-top:10px;max-width:88%}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+  .tile{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:13px 14px}
+  .tile .k{font-size:10px;letter-spacing:1.1px;font-weight:700;color:rgba(255,255,255,.78)}
+  .tile .v{font-size:24px;font-weight:900;margin-top:5px}
+
+  /* songs */
+  .songs-bg{position:absolute;inset:0;background:linear-gradient(#C7391B,#8E2410)}
+  .chev{position:absolute;left:0;right:0;top:0;height:34%;overflow:hidden;opacity:.85;z-index:1}
+  .chev i{position:absolute;background:#6FA82E;border-radius:2px;opacity:.6}
+  .songs-body{position:absolute;left:20px;right:20px;top:27%;bottom:74px;z-index:3}
+  .h1{font-size:42px;font-weight:900;letter-spacing:-1px;margin:0}
+  .kicker{font-size:11px;letter-spacing:1.1px;font-weight:500;color:rgba(255,255,255,.84);margin-top:4px}
+  .rank{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:11px 13px;margin-top:9px}
+  .rank .n{width:22px;font-weight:700;color:rgba(255,255,255,.75);font-size:15px}
+  .art{width:42px;height:42px;border-radius:8px;overflow:hidden;flex:none;display:grid;place-items:center;font-weight:900;font-size:18px;color:rgba(255,255,255,.5)}
+  .rank .meta{flex:1;min-width:0}
+  .rank .t{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank .a{font-size:12px;color:rgba(255,255,255,.8)}
+  .rank .m{font-size:15px;font-weight:700}
+
+  /* artists */
+  .frames{position:absolute;inset:0;background:#1B1F6B}
+  .frame{position:absolute;border:12px solid;border-radius:26px}
+  .artists-body{position:absolute;left:26px;right:26px;top:17%;bottom:74px;z-index:3;display:flex;flex-direction:column;align-items:center}
+  .artists-body .h1{font-size:38px;text-align:center}
+  .arank{width:100%;max-width:460px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px;margin-top:9px}
+  .arank .n{width:20px;font-weight:700;color:rgba(255,255,255,.78);font-size:14px}
+  .arank .t{font-size:16px;font-weight:700}
+  .arank .a{font-size:12px;color:rgba(255,255,255,.8)}
+
+  /* top song */
+  .topsong-bg{position:absolute;inset:0;background:#F2C21A}
+  .rainbow{position:absolute;inset:0;display:flex;opacity:.55;z-index:1}
+  .rainbow i{flex:1}
+  .topsong-body{position:absolute;left:26px;right:26px;top:14%;bottom:74px;z-index:3;display:flex;flex-direction:column;align-items:center}
+  .badge{font-size:11px;letter-spacing:2.4px;font-weight:700;background:rgba(255,255,255,.86);color:#14110B;border-radius:20px;padding:6px 14px}
+  .cover{width:min(64%,240px);aspect-ratio:1;border-radius:16px;border:3px solid #14110B;margin-top:14px;overflow:hidden;display:grid;place-items:center;font-size:64px;font-weight:900;color:rgba(0,0,0,.28)}
+  .ts-title{font-size:28px;font-weight:900;color:#14110B;margin-top:14px;text-align:center;letter-spacing:-.5px}
+  .ts-artist{font-size:13px;font-weight:700;letter-spacing:1.6px;color:rgba(20,17,11,.72);margin-top:4px}
+  .info{width:100%;max-width:420px;background:rgba(255,255,255,.28);border-radius:14px;padding:12px 16px;margin-top:16px;color:#14110B}
+  .info .row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+  .info .k{font-size:11px;letter-spacing:1.2px;font-weight:700;color:rgba(20,17,11,.86)}
+  .info .v{font-size:21px;font-weight:900}
+  .info .sep{height:1px;background:rgba(20,17,11,.2);margin:6px 0}
+  .share{font-size:11px;letter-spacing:.8px;font-weight:700;color:rgba(20,17,11,.88);margin-top:12px;text-align:center}
+
+  /* words */
+  .words-bg{position:absolute;inset:0;background:#F0C220}
+  .words-chev{position:absolute;left:0;right:0;top:0;height:200px;overflow:hidden;z-index:1}
+  .words-chev i{position:absolute;opacity:.62;border-radius:2px}
+  .words-body{position:absolute;left:26px;right:26px;top:25%;bottom:74px;z-index:3;color:#14110B}
+  .words-body .h1{font-size:36px;line-height:1.02}
+  .words-body .kicker{color:rgba(20,17,11,.75);letter-spacing:1.4px;font-weight:700}
+  .word{background:rgba(255,255,255,.24);border-radius:10px;padding:13px 15px;margin-top:11px}
+  .word .w{font-size:22px;font-weight:900}
+  .word .d{font-size:12px;color:rgba(20,17,11,.82);line-height:1.4}
+  .busy{font-size:13px;font-weight:500;color:rgba(20,17,11,.86);margin-top:16px}
+
+  /* evolution */
+  .evo-body{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);z-index:3}
+  .evo-body .h1{font-size:48px}
+  .evo-body .kicker{letter-spacing:1.2px;margin-bottom:22px}
+  .erow{display:flex;align-items:center;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:16px;padding:14px 16px;margin-top:10px}
+  .erow .k{flex:1;font-size:11px;letter-spacing:1px;font-weight:700;color:rgba(255,255,255,.8)}
+  .erow .v{font-size:23px;font-weight:900}
+  .delta{margin-left:10px;font-size:11px;font-weight:700;border-radius:20px;padding:5px 10px;color:#fff}
+  .up{background:rgba(31,122,77,.88)} .down{background:rgba(142,42,30,.88)} .flat{background:rgba(255,255,255,.16)}
+  .arcs{position:absolute;inset:0;overflow:hidden}
+  .arc{position:absolute;border:10px solid rgba(255,112,67,.26);border-radius:50%}
+
+  /* months */
+  .months-bg{position:absolute;inset:0;background:#0E8A3C}
+  .months-body{position:absolute;left:18px;right:18px;top:21%;bottom:72px;z-index:3;display:flex;flex-direction:column}
+  .chart{flex:1;display:flex;align-items:flex-end;gap:2%;padding-top:8px;margin-top:8px;border-bottom:1px solid rgba(237,245,236,.3)}
+  .bar{flex:1;background:linear-gradient(#EDF5EC,#C9D8C9);border-radius:8px 8px 0 0;height:0;transition:height .9s cubic-bezier(.16,1,.3,1)}
+  .months{display:flex;gap:2%;margin-top:6px}
+  .months span{flex:1;text-align:center;font-size:8px;font-weight:700;color:rgba(255,255,255,.92)}
+  .totals{font-size:12px;font-weight:500;color:rgba(255,255,255,.94);margin-top:12px}
+
+  /* outro */
+  .outro-body{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);z-index:3;text-align:center}
+  .cols{display:flex;gap:22px;text-align:left}
+  .col h4{font-size:10px;letter-spacing:1.6px;color:rgba(255,255,255,.72);margin:0 0 10px}
+  .col p{margin:0;font-size:14px;line-height:22px;color:rgba(255,255,255,.95)}
+  .col p:first-of-type{font-weight:700}
+  .mlabel{font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.8);margin-top:30px;font-weight:700}
+  .mbignum{font-size:62px;font-weight:900;line-height:1.02}
+  .msub{font-size:12px;color:rgba(255,255,255,.88);margin-top:8px;font-weight:500}
+  .player{margin-top:24px;display:inline-block;background:#fff;color:#0A0A0A;font-weight:700;font-size:15px;border-radius:30px;padding:14px 30px;cursor:pointer}
+
+  /* pause badge */
+  #paused{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:rgba(0,0,0,.6);
+    color:#fff;font-size:11px;letter-spacing:1px;padding:6px 12px;border-radius:20px;z-index:30;display:none}
+  #paused.on{display:block}
+  #hintbar{position:fixed;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:11px;color:#5b5852;background:#050506}
+  @media (max-width:520px){#hintbar{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="device">
+
+    <!-- 1 HERO -->
+    <section class="slide active" data-dur="5600" data-label="Recap">
+      <div class="vinyl"></div><div class="grooves"></div>
+      <div class="hero-copy">
+        <div class="eyebrow">CHIROOT · YEARLY RECAP</div>
+        <h1 class="display">2025<br>RECAP</h1>
+        <div class="hero-sub">JANUARI — DESEMBER · 9.063 menit didengarkan</div>
+        <span class="pill">3.021 KALI PUTAR · 5 LAGU · 5 ARTIS</span>
+      </div>
+    </section>
+
+    <!-- 2 MINUTES -->
+    <section class="slide" data-dur="8600" data-label="Minutes">
+      <div class="tunnel"></div>
+      <div id="rings"></div>
+      <div class="minutes-card">
+        <div class="eyebrow">MY MINUTES LISTENED</div>
+        <div style="display:flex;align-items:flex-end">
+          <div class="big" id="bigMinutes">0</div><div class="big-unit">MENIT</div>
+        </div>
+        <div class="m-sub">Setara 151 jam 3 menit di dalam app — dari buka Chiroot sampai lagu terakhir, digabung dari semua device yang login.</div>
+        <div class="grid2">
+          <div class="tile"><div class="k">WAKTU DI APP</div><div class="v">163jam</div></div>
+          <div class="tile"><div class="k">LAGU DIPUTAR</div><div class="v">3.021</div></div>
+          <div class="tile"><div class="k">DI-LOOP ULANG</div><div class="v">477</div></div>
+          <div class="tile"><div class="k">ARTIS UNIK</div><div class="v">5</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 TOP SONGS -->
+    <section class="slide" data-dur="9000" data-label="Top Songs">
+      <div class="songs-bg"></div><div class="chev" id="songChev"></div>
+      <div class="songs-body">
+        <h1 class="h1">MY TOP SONGS</h1>
+        <div class="kicker">TAHUN 2025 · DIURUTKAN DARI MENIT DENGAR</div>
+        <div id="songList"></div>
+      </div>
+    </section>
+
+    <!-- 4 TOP ARTISTS -->
+    <section class="slide" data-dur="8800" data-label="Top Artists">
+      <div class="frames" id="artistFrames"></div>
+      <div class="artists-body">
+        <h1 class="h1">MY TOP ARTISTS</h1>
+        <div class="kicker">SIAPA YANG PALING SERING KAMU PUTAR</div>
+        <div id="artistList" style="width:100%"></div>
+      </div>
+    </section>
+
+    <!-- 5 TOP SONG -->
+    <section class="slide" data-dur="8800" data-label="Top Song">
+      <div class="topsong-bg"></div>
+      <div class="rainbow" id="rainbow"></div>
+      <div class="topsong-body">
+        <div class="badge">MY TOP SONG</div>
+        <div class="cover" id="topCover">D</div>
+        <div class="ts-title">DAY 1</div>
+        <div class="ts-artist">HONNE</div>
+        <div class="info">
+          <div class="row"><span class="k">TOTAL PLAYS</span><span class="v">876</span></div>
+          <div class="sep"></div>
+          <div class="row"><span class="k">DI-LOOP</span><span class="v">141x</span></div>
+        </div>
+        <div class="share">TOP 29% DARI TOTAL WAKTU DENGAR KAMU</div>
+      </div>
+    </section>
+
+    <!-- 6 WORDS -->
+    <section class="slide" data-dur="9000" data-label="Words">
+      <div class="words-bg"></div><div class="words-chev" id="wordsChev"></div>
+      <div class="words-body">
+        <h1 class="h1">WORDS TO DESCRIBE<br>AT THAT TIME</h1>
+        <div class="kicker">TAHUN 2025</div>
+        <div class="word"><div class="w">NIGHT OWL</div><div class="d">piringan hitam paling sering berputar lewat tengah malam</div></div>
+        <div class="word"><div class="w">MARATHONER</div><div class="d">ada satu hari yang kamu dengar lebih dari satu jam non-stop</div></div>
+        <div class="word"><div class="w">RESIDENT</div><div class="d">Chiroot jadi bagian rutinitas harian kamu</div></div>
+        <div class="busy">Hari paling ramai: Rabu, 12 Nov — 62 menit.</div>
+      </div>
+    </section>
+
+    <!-- 7 EVOLUTION -->
+    <section class="slide" data-dur="9000" data-label="Evolution">
+      <div class="arcs"><div class="arc" style="left:4%;top:6%;width:92%;height:30%"></div>
+      <div class="arc" style="left:10%;top:11%;width:92%;height:30%;border-color:rgba(216,27,96,.22)"></div>
+      <div class="arc" style="left:16%;top:16%;width:92%;height:30%;border-color:rgba(255,167,38,.2)"></div></div>
+      <div class="evo-body">
+        <h1 class="h1">MY EVOLUTION</h1>
+        <div class="kicker" style="color:rgba(255,255,255,.72);font-size:11px">DIBANDING PERIODE SEBELUMNYA</div>
+        <div class="erow"><span class="k">MENIT DENGAR</span><span class="v">9.063</span><span class="delta up">+66%</span></div>
+        <div class="erow"><span class="k">TOTAL PUTAR</span><span class="v">3.021</span><span class="delta up">+66%</span></div>
+        <div class="erow"><span class="k">WAKTU DI APP</span><span class="v">163jam</span><span class="delta up">+59%</span></div>
+        <div class="erow"><span class="k">LOOP REPLAY</span><span class="v">477x</span><span class="delta flat">16% dari putaran</span></div>
+        <div style="font-size:13px;line-height:1.5;color:rgba(255,255,255,.84);margin-top:20px">Artis andalan: HONNE.</div>
+      </div>
+    </section>
+
+    <!-- 8 MONTHS -->
+    <section class="slide" data-dur="9000" data-label="Timeline">
+      <div class="months-bg"></div><div class="words-chev" id="monthsChev"></div>
+      <div class="months-body">
+        <h1 class="h1" style="font-size:40px">MONTH BY MONTH</h1>
+        <div class="kicker">MENIT DENGAR PER BULAN</div>
+        <div class="chart" id="chart"></div>
+        <div class="months" id="monthLabels"></div>
+        <div class="totals">Total 9.063 menit · 3.021 putaran · 5 lagu berbeda.</div>
+      </div>
+    </section>
+
+    <!-- 9 OUTRO -->
+    <section class="slide" data-dur="0" data-label="Recap">
+      <div class="vinyl"></div><div class="grooves"></div>
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.45)"></div>
+      <div class="outro-body">
+        <div class="cols">
+          <div class="col" style="flex:1">
+            <h4>TOP ARTISTS</h4>
+            <p>1 HONNE</p><p>2 Her's</p><p>3 Lily Allen</p><p>4 Malcolm Todd</p><p>5 Coldplay</p>
+          </div>
+          <div class="col" style="flex:1">
+            <h4>TOP SONGS</h4>
+            <p>1 Day 1</p><p>2 Harvey</p><p>3 Smile</p><p>4 Sweet Boy</p><p>5 Hymn for the Weekend</p>
+          </div>
+        </div>
+        <div class="mlabel">MINUTES LISTENED</div>
+        <div class="mbignum">9.063</div>
+        <div class="msub">TAHUN 2025 · 163 jam di Chiroot · 3.021 putaran</div>
+        <div class="player">Buka Player ✦</div>
+      </div>
+    </section>
+
+    <div class="rail" id="rail"></div>
+    <div class="chrome">
+      <button class="chipbtn" id="pauseBtn" aria-label="Jeda putar otomatis">
+        <svg viewBox="0 0 24 24" fill="#fff"><rect x="7" y="6" width="3.4" height="12" rx="1.7"/><rect x="13.6" y="6" width="3.4" height="12" rx="1.7"/></svg>
+      </button>
+      <button class="chipbtn" id="closeBtn" aria-label="Tutup recap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="foot">
+      <div class="star"><svg viewBox="0 0 24 24"><path d="M12 1l2.4 7.1L21 10.5l-6.6 2.3L12 20l-2.4-7.2L3 10.5l6.6-2.4z"/></svg></div>
+      <div class="hint" id="hint">TAP / → UNTUK LANJUT</div>
+      <div class="label" id="slideLabel">RECAP</div>
+    </div>
+    <div id="paused">DIJEDA</div>
+  </div>
+</div>
+<div id="hintbar">TAP kanan untuk lanjut · TAP kiri untuk kembali · Space = jeda · ← → = navigasi</div>
+
+<script>
+(function(){
+  const MS = 1400;
+  const slides = [...document.querySelectorAll('.slide')];
+  const rail = document.getElementById('rail');
+  const label = document.getElementById('slideLabel');
+  const hint = document.getElementById('hint');
+  const pausedBadge = document.getElementById('paused');
+  const pauseBtn = document.getElementById('pauseBtn');
+  let index = 0, auto = true, paused = false, timer = null, reduceMotion = false;
+
+  // build rail
+  slides.forEach((s,i)=>{
+    const seg = document.createElement('div');
+    seg.className = 'seg' + (i===0?' on':'');
+    seg.setAttribute('aria-label', `Slide ${i+1}`);
+    seg.addEventListener('click', (e)=>{ e.stopPropagation(); go(i); });
+    rail.appendChild(seg);
+  });
+  const segs = [...rail.children];
+
+  // tunnel rings
+  const rings = document.getElementById('rings');
+  for(let i=0;i<10;i++){
+    const t = i/9;
+    const el = document.createElement('div');
+    el.className='ring';
+    const w = 104 - t*60, h = 92 - t*42;
+    el.style.width = w+'%'; el.style.height = h+'%';
+    el.style.background = ['#14C2B4','#3EE0A6','#1E88A8'][i%3];
+    el.style.opacity = String(0.55 - t*0.32);
+    el.style.borderRadius = '11%';
+    el.style.top = (28 - t*10)+'%';
+    el.style.transform = 'translate(-50%,-28%)';
+    rings.appendChild(el);
+  }
+
+  // song chevron
+  const chev = document.getElementById('songChev');
+  const songs = [
+    {t:'Day 1',a:'HONNE',m:'876x'},
+    {t:'Harvey',a:"Her's",m:'737x'},
+    {t:'Smile',a:'Lily Allen',m:'599x'},
+    {t:'Sweet Boy',a:'Malcolm Todd',m:'461x'},
+    {t:'Hymn for the Weekend',a:'Coldplay',m:'348x'}
+  ];
+  const cols=11, rows=4;
+  const songColors=['#6FA82E','#3C6B18','#9CCC4A','#4E7C22'];
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const dist=Math.abs(c-(cols-1)/2)/((cols-1)/2);
+      const maxRow=(rows-1)*(1-dist);
+      if(r>maxRow+0.01) continue;
+      const cell = 100/ (cols+2);
+      const el=document.createElement('i');
+      el.style.width=cell*0.84+'%'; el.style.paddingBottom=cell*0.84+'%';
+      el.style.left=(cell*0.7 + c*cell)+'%'; el.style.top=(r*cell*0.94)+'%';
+      el.style.background=songColors[(r+c)%4];
+      chev.appendChild(el);
+    }
+  }
+
+  const songList=document.getElementById('songList');
+  songs.forEach((s,i)=>{
+    const row=document.createElement('div'); row.className='rank';
+    row.innerHTML=`<div class="n">${i+1}</div>
+      <div class="art" style="background:linear-gradient(${(i*47)%360}deg,#2b2620,#9C7626)">${s.t[0]}</div>
+      <div class="meta"><div class="t">${s.t}</div><div class="a">${s.a}</div></div>
+      <div class="m">${s.m}</div>`;
+    songList.appendChild(row);
+  });
+
+  // artist frames
+  const frames=document.getElementById('artistFrames');
+  const frameColors=['#D4468E','#35BFC2','#2F6BD8','#6A3FD4','#4FD46B'];
+  for(let i=0;i<14;i++){
+    const el=document.createElement('div'); el.className='frame';
+    const inset=(13-i)*3.1;
+    el.style.inset=inset+'%';
+    el.style.borderColor=frameColors[i%5];
+    el.style.opacity=String(0.92 - i*0.03);
+    frames.appendChild(el);
+  }
+  const artists=[
+    {n:'HONNE',min:'2.628',p:'876x'},
+    {n:"Her's",min:'2.211',p:'737x'},
+    {n:'Lily Allen',min:'1.797',p:'599x'},
+    {n:'Malcolm Todd',min:'1.383',p:'461x'},
+    {n:'Coldplay',min:'1.044',p:'348x'}
+  ];
+  const artistList=document.getElementById('artistList');
+  artists.forEach((a,i)=>{
+    const row=document.createElement('div'); row.className='arank';
+    row.innerHTML=`<div class="n">${i+1}</div>
+      <div class="art" style="background:linear-gradient(${(i*61)%360}deg,#2b2620,#9C7626)">${a.n[0]}</div>
+      <div class="meta" style="flex:1"><div class="t">${a.n}</div><div class="a">${a.min} menit</div></div>
+      <div style="font-size:14px;font-weight:700">${a.p}</div>`;
+    artistList.appendChild(row);
+  });
+
+  // rainbow
+  const rainbow=document.getElementById('rainbow');
+  const rc=['#38B44A','#17BFA6','#3A63D0','#6B49D8','#F2C21A'];
+  for(let i=0;i<24;i++){
+    const el=document.createElement('i');
+    el.style.background=rc[i%5];
+    el.style.opacity=String(0.35+0.2*((i*37%9)/8));
+    rainbow.appendChild(el);
+  }
+
+  // words chevron
+  const wordsChev=document.getElementById('wordsChev');
+  const wc=['#2C5BE0','#6B49D8','#35C7A6','#8FCB63'];
+  for(let r=0;r<4;r++){
+    for(let c=0;c<9;c++){
+      const dist=Math.abs(c-4)/4;
+      const maxRow=3*(1-dist);
+      if(r>maxRow+0.01) continue;
+      const cell=100/(9+2);
+      const el=document.createElement('i');
+      el.style.width=cell*0.8+'%'; el.style.paddingBottom=cell*0.8+'%';
+      el.style.left=(cell*0.8+c*cell)+'%'; el.style.top=(r*cell*0.94)+'%';
+      el.style.background=wc[(r+c)%4];
+      wordsChev.appendChild(el);
+    }
+  }
+  // months chevron
+  const monthsChev=document.getElementById('monthsChev');
+  monthsChev.style.height='170px';
+  const mc=['#9CCB2E','#075723','#6FB43A'];
+  for(let r=0;r<4;r++){
+    for(let c=0;c<10;c++){
+      const dist=Math.abs(c-4.5)/4.5;
+      const maxRow=3*(1-dist);
+      if(r>maxRow+0.01) continue;
+      const cell=100/(10+2);
+      const el=document.createElement('i');
+      el.style.width=cell*0.8+'%'; el.style.paddingBottom=cell*0.8+'%';
+      el.style.left=(cell*0.9+c*cell)+'%'; el.style.top=(r*cell*0.94)+'%';
+      el.style.background=mc[(r+c)%3];
+      monthsChev.appendChild(el);
+    }
+  }
+
+  // chart
+  const months=[660,639,621,675,729,705,762,825,798,855,906,888];
+  const labels=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+  const chart=document.getElementById('chart');
+  const monthLabels=document.getElementById('monthLabels');
+  const max=Math.max(...months);
+  months.forEach((v,i)=>{
+    const bar=document.createElement('div'); bar.className='bar';
+    bar.dataset.h = (v/max*100).toFixed(1);
+    chart.appendChild(bar);
+    const s=document.createElement('span'); s.textContent=labels[i]; monthLabels.appendChild(s);
+  });
+
+  function animateIn(){
+    const s = slides[index];
+    if (s.dataset.label==='Timeline'){
+      const bars=[...chart.children];
+      bars.forEach(b=>b.style.height='0%');
+      requestAnimationFrame(()=>{ bars.forEach((b,i)=> setTimeout(()=> b.style.height=b.dataset.h+'%', i*45)); });
+    }
+    if (s.dataset.label==='Minutes'){
+      const el=document.getElementById('bigMinutes');
+      const target=9063, start=performance.now(), dur=760;
+      function tick(t){
+        const p=Math.min(1,(t-start)/dur);
+        el.textContent = Math.floor(target*p).toLocaleString('id-ID');
+        if(p<1) requestAnimationFrame(tick);
+      }
+      el.textContent='0';
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function go(i){
+    if(i<0||i>=slides.length) return;
+    const prev = slides[index];
+    prev.classList.remove('active'); prev.classList.add('exit-left');
+    setTimeout(()=>prev.classList.remove('exit-left'), 340);
+    index = i;
+    slides[index].classList.add('active');
+    segs.forEach((s,k)=>s.classList.toggle('on', k<=index));
+    label.textContent = slides[index].dataset.label.toUpperCase();
+    animateIn();
+    schedule();
+  }
+
+  function schedule(){
+    clearTimeout(timer);
+    const dur = Number(slides[index].dataset.dur);
+    if (!auto || paused || reduceMotion || dur<=0) return;
+    timer = setTimeout(()=>{ if(index<slides.length-1) go(index+1); }, dur);
+  }
+
+  document.getElementById('device').addEventListener('click', (e)=>{
+    if(e.target.closest('.chipbtn') || e.target.closest('.seg') || e.target.closest('.player')) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left)/rect.width;
+    if (x < 0.34) go(index-1); else go(index+1);
+  });
+
+  pauseBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    auto=!auto;
+    pauseBtn.innerHTML = auto
+      ? '<svg viewBox="0 0 24 24" fill="#fff"><rect x="7" y="6" width="3.4" height="12" rx="1.7"/><rect x="13.6" y="6" width="3.4" height="12" rx="1.7"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5l11 7-11 7z"/></svg>';
+    pauseBtn.setAttribute('aria-label', auto ? 'Jeda putar otomatis' : 'Lanjutkan putar otomatis');
+    schedule();
+  });
+
+  document.getElementById('closeBtn').addEventListener('click',(e)=>{
+    e.stopPropagation();
+    go(0); paused=true; pausedBadge.classList.add('on'); clearTimeout(timer);
+  });
+
+  window.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowRight') go(index+1);
+    if(e.key==='ArrowLeft') go(index-1);
+    if(e.code==='Space'){ e.preventDefault(); paused=!paused; pausedBadge.classList.toggle('on',paused); paused?clearTimeout(timer):schedule(); }
+    if(e.key==='r'||e.key==='R'){ go(0); }
+  });
+
+  // swipe
+  let sx=0;
+  const dev=document.getElementById('device');
+  dev.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  dev.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx;
+    if(dx<-60) go(index+1); else if(dx>60) go(index-1);
+  },{passive:true});
+
+  // reduced motion
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  reduceMotion = mq.matches;
+  if (reduceMotion) document.querySelectorAll('.slide').forEach(s=>s.style.transition='none');
+  mq.addEventListener?.('change', ev=>{ reduceMotion = ev.matches; schedule(); });
+
+  animateIn();
+  schedule();
+})();
+</script>
+</body>
+</html>
