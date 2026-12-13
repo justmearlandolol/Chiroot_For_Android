@@ -9,6 +9,9 @@ concurrency:
   group: android-ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Unit tests + debug APK
@@ -148,10 +151,30 @@ jobs:
             {
               echo "### Recap slide render digest"
               echo '```'
-              head -60 render-digest.log
+              head -80 render-digest.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            mkdir -p ci-reports
+            cp render-digest.log ci-reports/render-digest.log
           fi
+
+      # Publish the digest on a dedicated orphan branch: the contents API can read it even
+      # when artifact downloads are blocked, which makes the harness verifiable remotely.
+      - name: Publish render digest
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          [ -f ci-reports/render-digest.log ] || exit 0
+          cd "$RUNNER_TEMP"
+          git init -q digest
+          cd digest
+          cp "$GITHUB_WORKSPACE/ci-reports/render-digest.log" .
+          git checkout -q -b ci-reports
+          git add render-digest.log
+          git -c user.name="github-actions" -c user.email="actions@github.com" \
+            commit -q -m "render digest for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-reports
 
       - name: Upload build logs
         if: always()
