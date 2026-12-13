@@ -3,9 +3,7 @@ package com.chiroot.android.screenshot
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.unit.Density
 import com.chiroot.android.data.model.YearlyRecap
 import com.chiroot.android.feature.recap.yearly.EvolutionSlide
 import com.chiroot.android.feature.recap.yearly.HeroSlide
@@ -59,7 +57,6 @@ class SlideRenderTest {
         }
         val context = RuntimeEnvironment.getApplication()
         val view = ComposeView(context).apply {
-            density = Density(context, 3f)
             setContent { ChirootTheme(darkTheme = true) { content() } }
         }
         view.measure(
@@ -67,10 +64,9 @@ class SlideRenderTest {
             android.view.View.MeasureSpec.makeMeasureSpec(heightPx, android.view.View.MeasureSpec.EXACTLY)
         )
         // Pump frames so LaunchedEffect/animations advance to their settled state.
-        repeat(6) {
+        repeat(8) {
             view.layout(0, 0, widthPx, heightPx)
             ShadowLooper.idleMainLooper()
-            AndroidUiDispatcher.Main.dispatch(emptySequence())
         }
         view.layout(0, 0, widthPx, heightPx)
 
