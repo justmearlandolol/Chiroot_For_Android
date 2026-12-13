@@ -51,8 +51,12 @@ android {
     tasks.register<Sync>("prepareRobolectricRuntime") {
         group = "verification"
         description = "Copies the Robolectric android-all jar into an offline repo directory."
-        from(robolectricRuntime)
+        from(robolectricRuntime)   // Sync keeps original file names by default
         into(layout.buildDirectory.dir("robolectric-offline"))
+        doLast {
+            val dir = layout.buildDirectory.dir("robolectric-offline").get().asFile
+            dir.listFiles()?.forEach { println("robolectric-offline: ${it.name} (${it.length()} bytes)") }
+        }
     }
 
     // Dedicated task for the visual harness so it never gets skipped as "up to date" and
@@ -95,11 +99,6 @@ android {
                 it.systemProperty(
                     "chiroot.renderSlides",
                     (project.findProperty("chiroot.renderSlides") ?: "false").toString()
-                )
-                it.systemProperty("robolectric.offline", "true")
-                it.systemProperty(
-                    "robolectric.dependency.dir",
-                    layout.buildDirectory.dir("robolectric-offline").get().asFile.absolutePath
                 )
                 it.testLogging {
                     showStandardStreams = true
