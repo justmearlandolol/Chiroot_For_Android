@@ -96,11 +96,26 @@ jobs:
         run: |
           echo "--- render task result ---"
           grep -E "renderSlides|SlideRenderTest|RENDERED|BUILD (SUCCESSFUL|FAILED)|Task .*renderSlides" render.log | tail -20 || true
-          echo "--- render test XML ---"
-          ls -la app/build/test-results/renderSlides 2>/dev/null || echo "no renderSlides result dir"
-          cat app/build/test-results/renderSlides/*.xml 2>/dev/null | grep -oE "(failure|error) message=\"[^\"]{0,200}" | head -5 || true
-          echo "--- copy render status into logs ---"
-          find . -name "_render-status.txt" -exec cat {} \; 2>/dev/null || true
+          echo "--- render test results ---"
+          for f in app/build/test-results/renderSlides/*.xml; do
+            [ -e "$f" ] || continue
+            echo "FILE $f"
+            grep -oE "<testsuite [^>]*" "$f" | head -2
+            python3 - "$f" <<'EOF' || true
+import re, sys, html
+xml = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+for m in re.finditer(r'<testcase[^>]*name="([^"]+)"', xml):
+    print("  case:", html.unescape(m.group(1)))
+for m in re.finditer(r'<(failure|error)[^>]*message="([^"]{0,400})"', xml):
+    print("  FAIL:", html.unescape(m.group(2))[:350])
+out = re.search(r'<system-out><!\[CDATA\[(.{0,3000})', xml, re.S)
+if out:
+    keep = [l for l in out.group(1).splitlines() if 'recap-slides' in l or 'RENDER' in l or 'Exception' in l]
+    print("  stdout:", " | ".join(keep[:8]))
+EOF
+          done
+          echo "--- render status file ---"
+          find . -name "_render-status.txt" -print -exec cat {} \; 2>/dev/null || true
 
       - name: Upload build logs
         if: always()

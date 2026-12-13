@@ -50,7 +50,12 @@ class SlideRenderTest {
         if (System.getProperty("chiroot.renderSlides") != "true") return
         composeRule.setContent { ChirootTheme(darkTheme = true) { content() } }
         composeRule.waitForIdle()
-        val bitmap: Bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+        val bitmap: Bitmap = try {
+            composeRule.onRoot().captureToImage().asAndroidBitmap()
+        } catch (t: Throwable) {
+            println("HARNESS_FAILURE name=$name error=${t::class.java.simpleName}: ${t.message?.take(300)}")
+            throw t
+        }
         // Robolectric's working directory is the module dir (app/), but be explicit so the
         // CI artifact glob always matches even if that changes.
         val dir = File("app/build/reports/recap-slides").apply { mkdirs() }.takeIf { it.canWrite() }
@@ -66,6 +71,8 @@ class SlideRenderTest {
 
     @org.junit.After
     fun reportRenders() {
+        println("HARNESS_AFTER ${javaClass.simpleName} rendered=${renderedFiles.size}")
+        renderedFiles.forEach { println("HARNESS_RENDERED=$it") }
         if (System.getProperty("chiroot.renderSlides") != "true") return
         val report = File("app/build/reports/recap-slides").apply { mkdirs() }
             .resolve("_render-status.txt")
