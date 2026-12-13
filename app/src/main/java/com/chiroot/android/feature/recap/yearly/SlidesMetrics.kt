@@ -91,12 +91,16 @@ fun MinutesSlide(
                     StatTile(
                         label = "WAKTU DI APP",
                         value = "${NumberFormat.thousands(recap.totalAppHours)}jam",
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .slideIn(animation.row(0))
                     )
                     StatTile(
                         label = "LAGU DIPUTAR",
                         value = NumberFormat.thousands(recap.totalPlays),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .slideIn(animation.row(1))
                     )
                 }
                 Spacer(Modifier.height(10.dp))
@@ -104,12 +108,16 @@ fun MinutesSlide(
                     StatTile(
                         label = "DI-LOOP ULANG",
                         value = NumberFormat.thousands(recap.totalLoops),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .slideIn(animation.row(2))
                     )
                     StatTile(
                         label = "ARTIS UNIK",
                         value = NumberFormat.thousands(recap.uniqueArtistCount),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .slideIn(animation.row(3))
                     )
                 }
             }
@@ -215,7 +223,8 @@ fun TopSongsSlide(
                             title = track.title,
                             artist = track.artistName,
                             metric = "${NumberFormat.thousands(track.plays)}x",
-                            seed = track.title
+                            seed = track.title,
+                            modifier = Modifier.slideIn(animation.row(index))
                         )
                         if (index != recap.topTracks.take(5).lastIndex) Spacer(Modifier.height(9.dp))
                     }
@@ -231,10 +240,11 @@ private fun RankedSongRow(
     title: String,
     artist: String,
     metric: String,
-    seed: String
+    seed: String,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .background(Color.White.copy(alpha = 0.11f), RoundedCornerShape(16.dp))
             .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(16.dp))

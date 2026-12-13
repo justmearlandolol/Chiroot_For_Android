@@ -91,6 +91,7 @@ fun TopArtistsSlide(
                             Modifier
                                 .fillMaxWidth()
                                 .widthIn(max = 460.dp)
+                                .slideIn(animation.row(index))
                                 .background(Color.White.copy(alpha = 0.13f), RoundedCornerShape(16.dp))
                                 .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -357,6 +358,7 @@ fun WordsSlide(
                         Column(
                             Modifier
                                 .fillMaxWidth()
+                                .slideIn(animation.row(index))
                                 .background(Color.White.copy(alpha = 0.24f), RoundedCornerShape(10.dp))
                                 .padding(horizontal = 15.dp, vertical = 13.dp)
                                 .semantics(mergeDescendants = true) {

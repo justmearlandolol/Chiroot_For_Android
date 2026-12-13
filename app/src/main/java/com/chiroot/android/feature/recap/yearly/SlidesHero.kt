@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -44,7 +45,16 @@ fun HeroSlide(
     modifier: Modifier = Modifier
 ) {
     Box(modifier.fillMaxSize()) {
-        VinylBackdrop(progress = animation.artworkProgress)
+        VinylBackdrop(
+            progress = animation.artworkProgress,
+            modifier = Modifier.graphicsLayer {
+                // Very slow scale-in; reads as the record settling, not as a zoom.
+                val p = animation.artworkProgress
+                scaleX = 0.94f + 0.06f * p
+                scaleY = 0.94f + 0.06f * p
+                alpha = 0.55f + 0.45f * p
+            }
+        )
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val stageWidth = maxWidth
             val tight = stageWidth < 380.dp
