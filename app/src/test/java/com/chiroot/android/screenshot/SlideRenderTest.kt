@@ -38,7 +38,7 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33], qualifiers = "w360dp-h720dp-xxhdpi"
+@Config(sdk = [33], qualifiers = "w360dp-h720dp-xxhdpi")
 class SlideRenderTest {
 
     @get:Rule
@@ -60,29 +60,47 @@ class SlideRenderTest {
     private fun settled() = SlideAnimation(reduceMotion = true)
 
     @Test
-    fun slide01_hero() = capture("01-hero") { HeroSlide(recap, settled()) }
+    fun slide01_hero() {
+        capture("01-hero") { HeroSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide02_minutes() = capture("02-minutes") { MinutesSlide(recap, settled()) }
+    fun slide02_minutes() {
+        capture("02-minutes") { MinutesSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide03_topSongs() = capture("03-top-songs") { TopSongsSlide(recap, settled()) }
+    fun slide03_topSongs() {
+        capture("03-top-songs") { TopSongsSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide04_topArtists() = capture("04-top-artists") { TopArtistsSlide(recap, settled()) }
+    fun slide04_topArtists() {
+        capture("04-top-artists") { TopArtistsSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide05_topSong() = capture("05-top-song") { TopSongSlide(recap, settled()) }
+    fun slide05_topSong() {
+        capture("05-top-song") { TopSongSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide06_words() = capture("06-words") { WordsSlide(recap, settled()) }
+    fun slide06_words() {
+        capture("06-words") { WordsSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide07_evolution() = capture("07-evolution") { EvolutionSlide(recap, settled()) }
+    fun slide07_evolution() {
+        capture("07-evolution") { EvolutionSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide08_months() = capture("08-months") { MonthsSlide(recap, settled()) }
+    fun slide08_months() {
+        capture("08-months") { MonthsSlide(recap, settled()) }
+    }
 
     @Test
-    fun slide09_outro() = capture("09-outro") { OutroSlide(recap, settled(), onOpenPlayer = null) }
+    fun slide09_outro() {
+        capture("09-outro") { OutroSlide(recap, settled(), onOpenPlayer = null) }
+    }
 }
