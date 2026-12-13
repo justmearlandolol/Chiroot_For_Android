@@ -92,6 +92,14 @@ jobs:
             fi
             break
           done
+          # Keep only signal: a 200 KB Gradle log cannot be read back through the API,
+          # a filtered digest can.
+          {
+            echo "== summary =="
+            grep -E "renderSlides|SlideRenderTest|HARNESS_|BUILD (SUCCESSFUL|FAILED)|daemon|OutOfMemory|What went wrong|Caused by|Exception" render.log | tail -120
+            echo "== test xml =="
+            python3 tools/summarise_render.py 2>/dev/null | head -80
+          } > render-digest.log || true
           echo "--- render output ---"
           find . -name "*.png" -newermt "-10 minutes" | head -20
           find . -name "recap-slides" -type d | while read -r d; do
@@ -129,6 +137,14 @@ jobs:
           python3 tools/summarise_render.py || true
           echo "--- render status file ---"
           find . -name "_render-status.txt" -print -exec cat {} \; 2>/dev/null || true
+          if [ -f render-digest.log ]; then
+            {
+              echo "### Recap slide render digest"
+              echo '```'
+              head -60 render-digest.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload build logs
         if: always()
@@ -139,6 +155,7 @@ jobs:
             unit-tests.log
             assemble.log
             render.log
+            render-digest.log
           if-no-files-found: ignore
 
       - name: Upload unit test reports
