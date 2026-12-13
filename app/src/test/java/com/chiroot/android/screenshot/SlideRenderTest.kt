@@ -38,7 +38,7 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33], qualifiers = "w360dp-h720dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "w360dp-h720dp-xxhdpi")
 class SlideRenderTest {
 
     @get:Rule

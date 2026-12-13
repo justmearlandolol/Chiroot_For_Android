@@ -45,7 +45,7 @@ android {
     val robolectricRuntime by configurations.creating
 
     dependencies {
-        robolectricRuntime("org.robolectric:android-all-instrumented:13-robolectric-9030017-i6")
+        robolectricRuntime("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")
     }
 
     tasks.register<Sync>("prepareRobolectricRuntime") {
