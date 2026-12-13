@@ -9,11 +9,12 @@ import id.chiroot.android.core.settings.DataStoreSettingsRepository
 import id.chiroot.android.core.settings.SettingsRepository
 
 /**
- * DEBUG-ONLY dependency graph.
+ * DEBUG-ONLY dependency graph (debug source set).
  *
  * Wires preview repositories so developers can see the signed-in Settings
  * layout and the Admin Studio entry while building the UI. This class lives in
- * the debug source set and is NEVER included in release builds.
+ * the debug source set and is NEVER included in release builds (release uses
+ * the release source set's AppGraph instead).
  *
  * WARNING: the preview admin state below exists only to demonstrate layout.
  * Production must verify admin privileges from a trusted backend source and

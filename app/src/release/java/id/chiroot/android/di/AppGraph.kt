@@ -11,9 +11,10 @@ import id.chiroot.android.core.settings.SettingsRepository
 /**
  * Manual dependency graph (no DI framework in this phase).
  *
- * PRODUCTION graph: signed-out session, unknown admin access. No demo identity
- * or demo privileges are wired here. Debug builds use the debug source set's
- * AppGraph instead, which wires clearly-marked preview repositories.
+ * RELEASE graph (release source set): signed-out session, unknown admin
+ * access. No demo identity or demo privileges are wired here. Debug builds
+ * use the debug source set's AppGraph instead, which wires clearly-marked
+ * preview repositories. Exactly one AppGraph is compiled per variant.
  */
 class AppGraph(context: Context) {
 

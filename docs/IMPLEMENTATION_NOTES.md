@@ -52,9 +52,10 @@ app/src/main/java/id/chiroot/android/
 app/src/debug/...              # DEBUG-ONLY preview repositories + AppGraph
 ```
 
-Manual DI (no Hilt in this phase). The debug source set provides its own
-`AppGraph` with preview repositories, so release builds never contain demo
-identity or demo admin privileges.
+Manual DI (no Hilt in this phase). `AppGraph` lives in per-variant source
+sets (`src/debug` wires preview repositories; `src/release` wires production
+repositories), so exactly one graph is compiled per variant and release builds
+never contain demo identity or demo admin privileges.
 
 ## Screens
 
