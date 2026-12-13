@@ -1,11 +1,13 @@
 package com.chiroot.android.screenshot
 
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
+import android.graphics.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.AndroidUiDispatcher
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.Density
 import com.chiroot.android.data.model.YearlyRecap
+import com.chiroot.android.feature.recap.yearly.EvolutionSlide
 import com.chiroot.android.feature.recap.yearly.HeroSlide
 import com.chiroot.android.feature.recap.yearly.MinutesSlide
 import com.chiroot.android.feature.recap.yearly.MonthsSlide
@@ -15,131 +17,99 @@ import com.chiroot.android.feature.recap.yearly.TopArtistsSlide
 import com.chiroot.android.feature.recap.yearly.TopSongSlide
 import com.chiroot.android.feature.recap.yearly.TopSongsSlide
 import com.chiroot.android.feature.recap.yearly.WordsSlide
-import com.chiroot.android.feature.recap.yearly.EvolutionSlide
 import com.chiroot.android.ui.theme.ChirootTheme
-import org.junit.Rule
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
 import java.io.File
 
 /**
- * Renders the real Compose slides on the JVM and writes PNGs so the native output can be
- * compared against `yearly-01..09.png` without an emulator.
+ * Renders the real Compose slides on the JVM so the native output can be compared against
+ * `yearly-01..09.png` without an emulator.
  *
- * This is a *harness*, not a screenshot diff: it exercises the production composables
- * (same code the APK ships) under Robolectric NATIVE graphics. Output lands in
- * `app/build/reports/recap-slides/` and is uploaded by CI as `recap-slide-renders`.
+ * This deliberately avoids `ComposeTestRule`: `setContent` and `waitForIdle` wait for the
+ * composition to be idle, but the slides run continuous entrance animations, so those
+ * calls time out. Instead the slide is hosted in a plain [ComposeView], a few frames are
+ * pumped through the main looper, and the view is drawn into a [Bitmap].
  *
- * Screenshot rendering is opt-in via `-Dchiroot.renderSlides=true` so the normal unit-test
- * run stays fast and does not require native graphics libraries.
+ * It is a *harness*, not an assertion suite: rendering problems never fail the app build
+ * (the Gradle task is separate and CI marks it `continue-on-error`).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h720dp-xxhdpi")
 class SlideRenderTest {
 
-    @get:Rule
-    val composeRule = createComposeRule()
-
     private val recap = YearlyRecap.placeholderPreview
+    private val rendered = mutableListOf<String>()
 
-    private fun capture(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+    /** 360x720dp at xxhdpi = 1080x2160px, the same aspect as the reference PNGs. */
+    private val widthPx = 1080
+    private val heightPx = 2160
+
+    private fun render(name: String, content: @Composable () -> Unit) {
         if (System.getProperty("chiroot.renderSlides") != "true") {
-            println("HARNESS_SKIPPED reason=chiroot.renderSlides is not true")
+            println("HARNESS_SKIPPED reason=renderSlides flag is not set")
             return
         }
-        composeRule.setContent { ChirootTheme(darkTheme = true) { content() } }
-        // Advance far enough for the entrance choreography to land on its final frame.
-        composeRule.mainClock.advanceTimeBy(3_000)
-        val bitmap: Bitmap = try {
-            composeRule.onRoot().captureToImage().asAndroidBitmap()
-        } catch (t: Throwable) {
-            println("HARNESS_FAILURE name=$name error=${t::class.java.simpleName}: ${t.message?.take(300)}")
-            throw t
+        val context = RuntimeEnvironment.getApplication()
+        val view = ComposeView(context).apply {
+            density = Density(context, 3f)
+            setContent { ChirootTheme(darkTheme = true) { content() } }
         }
-        // Robolectric's working directory is the module dir (app/), but be explicit so the
-        // CI artifact glob always matches even if that changes.
-        val dir = File("app/build/reports/recap-slides").apply { mkdirs() }.takeIf { it.canWrite() }
+        view.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(widthPx, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(heightPx, android.view.View.MeasureSpec.EXACTLY)
+        )
+        // Pump frames so LaunchedEffect/animations advance to their settled state.
+        repeat(6) {
+            view.layout(0, 0, widthPx, heightPx)
+            ShadowLooper.idleMainLooper()
+            AndroidUiDispatcher.Main.dispatch(emptySequence())
+        }
+        view.layout(0, 0, widthPx, heightPx)
+
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+
+        val dir = File("app/build/reports/recap-slides").apply { mkdirs() }
+            .takeIf { it.canWrite() }
             ?: File("build/reports/recap-slides").apply { mkdirs() }
         val out = File(dir, "$name.png")
-        out.outputStream().use { stream ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-        }
-        renderedFiles.add("${out.absolutePath} (${out.length()} bytes)")
+        out.outputStream().use { stream -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream) }
+        rendered += "${out.absolutePath} (${out.length()} bytes)"
+    }
+
+    @After
+    fun report() {
+        if (System.getProperty("chiroot.renderSlides") != "true") return
+        val dir = File("app/build/reports/recap-slides").apply { mkdirs() }
+            .takeIf { it.canWrite() }
+            ?: File("build/reports/recap-slides").apply { mkdirs() }
+        dir.resolve("_render-status.txt").writeText(
+            buildString {
+                appendLine("rendered=${rendered.size}/9")
+                rendered.forEach { appendLine(it) }
+            }
+        )
+        println("HARNESS_AFTER rendered=${rendered.size}")
+        rendered.forEach { println("HARNESS_RENDERED=$it") }
     }
 
     private fun settled() = SlideAnimation(reduceMotion = true)
 
-    @org.junit.After
-    fun reportRenders() {
-        println("HARNESS_AFTER ${javaClass.simpleName} rendered=${renderedFiles.size}")
-        renderedFiles.forEach { println("HARNESS_RENDERED=$it") }
-        if (System.getProperty("chiroot.renderSlides") != "true") return
-        val report = File("app/build/reports/recap-slides").apply { mkdirs() }
-            .resolve("_render-status.txt")
-        report.writeText(
-            buildString {
-                appendLine("rendered=${renderedFiles.size}/9")
-                appendLine("graphicsMode=${System.getProperty("robolectric.graphicsMode")}")
-                renderedFiles.forEach { appendLine(it) }
-            }
-        )
-    }
-
-    private val renderedFiles = mutableListOf<String>()
-
-    // Compose's clock is driven manually: the slides contain real animations, so the
-    // default "wait until idle" would never settle in a JVM test.
-    @org.junit.Before
-    fun pauseComposeClock() {
-        composeRule.mainClock.autoAdvance = false
-    }
-
-    @Test
-    fun slide01_hero() {
-        capture("01-hero") { HeroSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide02_minutes() {
-        capture("02-minutes") { MinutesSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide03_topSongs() {
-        capture("03-top-songs") { TopSongsSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide04_topArtists() {
-        capture("04-top-artists") { TopArtistsSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide05_topSong() {
-        capture("05-top-song") { TopSongSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide06_words() {
-        capture("06-words") { WordsSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide07_evolution() {
-        capture("07-evolution") { EvolutionSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide08_months() {
-        capture("08-months") { MonthsSlide(recap, settled()) }
-    }
-
-    @Test
-    fun slide09_outro() {
-        capture("09-outro") { OutroSlide(recap, settled(), onOpenPlayer = null) }
-    }
+    @Test fun slide01_hero() = render("01-hero") { HeroSlide(recap, settled()) }
+    @Test fun slide02_minutes() = render("02-minutes") { MinutesSlide(recap, settled()) }
+    @Test fun slide03_topSongs() = render("03-top-songs") { TopSongsSlide(recap, settled()) }
+    @Test fun slide04_topArtists() = render("04-top-artists") { TopArtistsSlide(recap, settled()) }
+    @Test fun slide05_topSong() = render("05-top-song") { TopSongSlide(recap, settled()) }
+    @Test fun slide06_words() = render("06-words") { WordsSlide(recap, settled()) }
+    @Test fun slide07_evolution() = render("07-evolution") { EvolutionSlide(recap, settled()) }
+    @Test fun slide08_months() = render("08-months") { MonthsSlide(recap, settled()) }
+    @Test fun slide09_outro() = render("09-outro") { OutroSlide(recap, settled(), onOpenPlayer = null) }
 }
