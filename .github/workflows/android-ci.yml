@@ -73,6 +73,12 @@ jobs:
       # Optional visual harness: renders the nine slides with Robolectric so the native
       # output can be compared to yearly-01..09.png. Never fails the build - rendering
       # problems are surfaced as a warning, not as a red pipeline.
+      - name: Cache Robolectric runtime jar
+        uses: actions/cache@v4
+        with:
+          path: app/build/robolectric-offline
+          key: robolectric-${{ runner.os }}-14-robolectric-10818077-i6
+
       - name: Render recap slides (visual harness)
         if: always()
         continue-on-error: true

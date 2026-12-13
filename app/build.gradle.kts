@@ -39,13 +39,38 @@ android {
         buildConfig = true
     }
 
+    // Robolectric fetches its ~100 MB android-all jar at test time with plain
+    // HttpURLConnection, which has no retry and no cache. Resolve it through Gradle instead
+    // (which retries and caches) and hand Robolectric an offline repository directory.
+    val robolectricRuntime by configurations.creating
+
+    dependencies {
+        robolectricRuntime("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")
+    }
+
+    tasks.register<Sync>("prepareRobolectricRuntime") {
+        group = "verification"
+        description = "Copies the Robolectric android-all jar into an offline repo directory."
+        from(robolectricRuntime)
+        into(layout.buildDirectory.dir("robolectric-offline"))
+    }
+
     // Dedicated task for the visual harness so it never gets skipped as "up to date" and
     // never runs as part of the fast unit-test suite.
     tasks.register<Test>("renderSlides") {
         group = "verification"
         description = "Renders the nine recap slides to PNG with Robolectric (visual harness)."
         val debugUnitTest = tasks.named<Test>("testDebugUnitTest")
-        dependsOn("assembleDebugUnitTest")
+        dependsOn("assembleDebugUnitTest", "prepareRobolectricRuntime")
+        // Robolectric looks for android-all jars in this directory before hitting the network.
+        systemProperty(
+            "robolectric.offline",
+            "true"
+        )
+        systemProperty(
+            "robolectric.dependency.dir",
+            layout.buildDirectory.dir("robolectric-offline").get().asFile.absolutePath
+        )
         testClassesDirs = files(debugUnitTest.get().testClassesDirs)
         classpath = debugUnitTest.get().classpath
         include("**/SlideRenderTest.class")
@@ -70,6 +95,11 @@ android {
                 it.systemProperty(
                     "chiroot.renderSlides",
                     (project.findProperty("chiroot.renderSlides") ?: "false").toString()
+                )
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty(
+                    "robolectric.dependency.dir",
+                    layout.buildDirectory.dir("robolectric-offline").get().asFile.absolutePath
                 )
                 it.testLogging {
                     showStandardStreams = true
