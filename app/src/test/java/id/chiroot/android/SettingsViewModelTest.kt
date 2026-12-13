@@ -92,7 +92,7 @@ class SettingsViewModelTest {
     fun themeChange_updatesUiState() = runTest(testDispatcher) {
         val viewModel = createViewModel()
         // stateIn(WhileSubscribed) only emits while collected; subscribe first.
-        val collectJob = launch { viewModel.uiState.collect() }
+        val collectJob = launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
         viewModel.onThemeModeChange(ThemeMode.Light)
@@ -105,7 +105,7 @@ class SettingsViewModelTest {
     @Test
     fun playerModeChange_updatesUiState() = runTest(testDispatcher) {
         val viewModel = createViewModel()
-        val collectJob = launch { viewModel.uiState.collect() }
+        val collectJob = launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
         viewModel.onPlayerModeChange(PlayerMode.Gramophone)
@@ -121,7 +121,7 @@ class SettingsViewModelTest {
     @Test
     fun playbackToggles_updateUiState() = runTest(testDispatcher) {
         val viewModel = createViewModel()
-        val collectJob = launch { viewModel.uiState.collect() }
+        val collectJob = launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
         viewModel.onCoverArtInPlayerChange(false)
