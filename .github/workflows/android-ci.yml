@@ -36,6 +36,17 @@ jobs:
 
       # Compiler errors and failing tests are mirrored into annotations so they are
       # readable through the checks API even when raw job logs are unreachable.
+      - name: Cache Gradle dependency caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/transforms-3
+            ~/.gradle/caches/jars-9
+          key: gradle-deps-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'app/build.gradle.kts', 'build.gradle.kts', 'settings.gradle.kts') }}
+          restore-keys: |
+            gradle-deps-${{ runner.os }}-
+
       - name: Unit tests
         shell: bash
         run: |
@@ -67,7 +78,18 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          ./gradlew renderSlides --no-daemon --console=plain 2>&1 | tee render.log
+          set +e
+          for attempt in 1 2 3; do
+            ./gradlew renderSlides --no-daemon --console=plain 2>&1 | tee render.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then break; fi
+            if grep -q "429\|Could not resolve all artifacts" render.log; then
+              echo "::warning title=render::dependency registry hiccup on attempt $attempt"
+              sleep 20
+              continue
+            fi
+            break
+          done
           echo "--- render output ---"
           find . -name "*.png" -newermt "-10 minutes" | head -20
           find . -name "recap-slides" -type d | while read -r d; do
@@ -94,6 +116,11 @@ jobs:
         if: always()
         shell: bash
         run: |
+          if ! ls recap-renders/*.png >/dev/null 2>&1; then
+            echo "::warning title=visual harness::no slide renders were produced; see render.log"
+          else
+            echo "::notice title=visual harness::$(ls -1 recap-renders/*.png | wc -l) slide renders produced"
+          fi
           echo "--- render task result ---"
           grep -E "renderSlides|SlideRenderTest|HARNESS_|BUILD (SUCCESSFUL|FAILED)" render.log | tail -25 || true
           echo "--- render results ---"
