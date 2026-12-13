@@ -69,8 +69,15 @@ jobs:
         run: |
           ./gradlew renderSlides --no-daemon --console=plain 2>&1 | tee render.log
           echo "--- render output ---"
-          grep -E "RENDERED_(COUNT|FILE)|rendered " render.log || true
-          find . -name "*.png" -path "*recap-slides*" -exec ls -la {} \; || true
+          find . -name "*.png" -newermt "-10 minutes" | head -20
+          find . -name "recap-slides" -type d | while read -r d; do
+            echo "DIR $d"; ls -la "$d"
+          done
+          # Copy renders to one predictable place for the artifact upload.
+          mkdir -p recap-renders
+          find . -path "*recap-slides*" -name "*.png" -exec cp {} recap-renders/ \; 2>/dev/null || true
+          find . -path "*recap-slides*" -name "_render-status.txt" -exec cp {} recap-renders/ \; 2>/dev/null || true
+          ls -la recap-renders || true
 
       - name: Upload recap slide renders
         if: always()
@@ -78,9 +85,22 @@ jobs:
         with:
           name: recap-slide-renders
           path: |
+            recap-renders
             app/build/reports/recap-slides
             build/reports/recap-slides
           if-no-files-found: warn
+
+      - name: Summarise render run
+        if: always()
+        shell: bash
+        run: |
+          echo "--- render task result ---"
+          grep -E "renderSlides|SlideRenderTest|RENDERED|BUILD (SUCCESSFUL|FAILED)|Task .*renderSlides" render.log | tail -20 || true
+          echo "--- render test XML ---"
+          ls -la app/build/test-results/renderSlides 2>/dev/null || echo "no renderSlides result dir"
+          cat app/build/test-results/renderSlides/*.xml 2>/dev/null | grep -oE "(failure|error) message=\"[^\"]{0,200}" | head -5 || true
+          echo "--- copy render status into logs ---"
+          find . -name "_render-status.txt" -exec cat {} \; 2>/dev/null || true
 
       - name: Upload build logs
         if: always()
@@ -90,6 +110,7 @@ jobs:
           path: |
             unit-tests.log
             assemble.log
+            render.log
           if-no-files-found: ignore
 
       - name: Upload unit test reports
