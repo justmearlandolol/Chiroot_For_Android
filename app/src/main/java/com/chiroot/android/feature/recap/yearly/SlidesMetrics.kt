@@ -44,6 +44,8 @@ fun MinutesSlide(
     Box(modifier.fillMaxSize()) {
         TunnelBackdrop(progress = animation.artworkProgress)
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val stageWidth = maxWidth
+            val stageHeight = maxHeight
             Column(
                 Modifier
                     .fillMaxSize()
@@ -61,7 +63,7 @@ fun MinutesSlide(
                     Text(
                         text = NumberFormat.thousands(animation.count(recap.totalListeningMinutes)),
                         color = Color.White,
-                        fontSize = if (maxWidth < 380.dp) 58.sp else 76.sp,
+                        fontSize = if (stageWidth < 380.dp) 58.sp else 76.sp,
                         fontWeight = FontWeight.Black,
                         lineHeight = 66.sp,
                         letterSpacing = (-2).sp
@@ -166,10 +168,12 @@ fun TopSongsSlide(
                 .background(RecapPalette.SongsBg)
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val stageWidth = maxWidth
+            val stageHeight = maxHeight
             BlockChevron(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(maxHeight * 0.34f),
+                    .height(stageHeight * 0.34f),
                 columns = 11,
                 rows = 4,
                 colors = listOf(
@@ -184,12 +188,12 @@ fun TopSongsSlide(
                 Modifier
                     .fillMaxSize()
                     .padding(horizontal = 20.dp)
-                    .padding(top = maxHeight * 0.27f, bottom = 74.dp)
+                    .padding(top = stageHeight * 0.27f, bottom = 74.dp)
             ) {
                 Text(
                     text = "MY TOP SONGS",
                     color = Color.White,
-                    fontSize = if (maxWidth < 380.dp) 34.sp else 44.sp,
+                    fontSize = if (stageWidth < 380.dp) 34.sp else 44.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = (-1).sp,
                     modifier = Modifier.semantics { heading() }

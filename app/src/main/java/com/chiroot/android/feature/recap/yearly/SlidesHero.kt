@@ -46,7 +46,8 @@ fun HeroSlide(
     Box(modifier.fillMaxSize()) {
         VinylBackdrop(progress = animation.artworkProgress)
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val tight = maxWidth < 380.dp
+            val stageWidth = maxWidth
+            val tight = stageWidth < 380.dp
             Column(
                 Modifier
                     .fillMaxSize()
@@ -122,6 +123,8 @@ fun EvolutionSlide(
     Box(modifier.fillMaxSize()) {
         EvolutionArcs(progress = animation.artworkProgress)
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val stageWidth = maxWidth
+            val stageHeight = maxHeight
             Column(
                 Modifier
                     .fillMaxSize()
@@ -131,7 +134,7 @@ fun EvolutionSlide(
                 Text(
                     text = "MY EVOLUTION",
                     color = Color.White,
-                    fontSize = if (maxWidth < 380.dp) 38.sp else 50.sp,
+                    fontSize = if (stageWidth < 380.dp) 38.sp else 50.sp,
                     fontWeight = FontWeight.Black,
                     lineHeight = 50.sp,
                     letterSpacing = (-1).sp,

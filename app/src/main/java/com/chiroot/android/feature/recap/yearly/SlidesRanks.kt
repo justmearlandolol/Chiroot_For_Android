@@ -59,17 +59,19 @@ fun TopArtistsSlide(
             rings = 15
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val stageWidth = maxWidth
+            val stageHeight = maxHeight
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(horizontal = 26.dp)
-                    .padding(top = maxHeight * 0.17f, bottom = 74.dp),
+                    .padding(top = stageHeight * 0.17f, bottom = 74.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = "MY TOP ARTISTS",
                     color = Color.White,
-                    fontSize = if (maxWidth < 380.dp) 32.sp else 40.sp,
+                    fontSize = if (stageWidth < 380.dp) 32.sp else 40.sp,
                     fontWeight = FontWeight.Black,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -174,11 +176,13 @@ fun TopSongSlide(
             progress = animation.artworkProgress
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val stageWidth = maxWidth
+            val stageHeight = maxHeight
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(horizontal = 26.dp)
-                    .padding(top = maxHeight * 0.14f, bottom = 74.dp),
+                    .padding(top = stageHeight * 0.14f, bottom = 74.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -317,16 +321,18 @@ fun WordsSlide(
             progress = animation.artworkProgress
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val stageWidth = maxWidth
+            val stageHeight = maxHeight
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(horizontal = 26.dp)
-                    .padding(top = maxHeight * 0.25f, bottom = 74.dp)
+                    .padding(top = stageHeight * 0.25f, bottom = 74.dp)
             ) {
                 Text(
                     text = "WORDS TO DESCRIBE\nAT THAT TIME",
                     color = Color(0xFF14110B),
-                    fontSize = if (maxWidth < 380.dp) 30.sp else 38.sp,
+                    fontSize = if (stageWidth < 380.dp) 30.sp else 38.sp,
                     fontWeight = FontWeight.Black,
                     lineHeight = 34.sp,
                     letterSpacing = (-1).sp,
@@ -424,16 +430,18 @@ fun MonthsSlide(
             progress = animation.artworkProgress
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val stageWidth = maxWidth
+            val stageHeight = maxHeight
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(horizontal = 18.dp)
-                    .padding(top = maxHeight * 0.21f, bottom = 72.dp)
+                    .padding(top = stageHeight * 0.21f, bottom = 72.dp)
             ) {
                 Text(
                     text = "MONTH BY MONTH",
                     color = Color.White,
-                    fontSize = if (maxWidth < 380.dp) 32.sp else 42.sp,
+                    fontSize = if (stageWidth < 380.dp) 32.sp else 42.sp,
                     fontWeight = FontWeight.Black,
                     modifier = Modifier.semantics { heading() }
                 )
