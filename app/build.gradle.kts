@@ -46,6 +46,15 @@ android {
             all {
                 it.systemProperty("robolectric.graphicsMode", "NATIVE")
                 it.maxHeapSize = "2g"
+                // CI passes -Pchiroot.renderSlides=true; the harness reads it back.
+                it.systemProperty(
+                    "chiroot.renderSlides",
+                    (project.findProperty("chiroot.renderSlides") ?: "false").toString()
+                )
+                it.testLogging {
+                    showStandardStreams = true
+                    events("passed", "skipped", "failed")
+                }
             }
         }
     }
