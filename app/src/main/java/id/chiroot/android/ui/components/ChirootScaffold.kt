@@ -90,7 +90,7 @@ fun ChirootScaffold(
     }
 }
 
-private fun NavController.navigateToTopLevel(route: String) {
+private fun NavHostController.navigateToTopLevel(route: String) {
     navigate(route) {
         popUpTo(graph.findStartDestination().id) {
             saveState = true

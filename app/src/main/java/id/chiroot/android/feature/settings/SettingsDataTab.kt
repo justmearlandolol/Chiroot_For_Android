@@ -50,7 +50,7 @@ fun DataBackupTab(
     ) {
         SectionCard(
             title = "Collection Backup",
-            icon = Icons.Filled.Database,
+            icon = Icons.Filled.Storage,
         ) {
             Text(
                 text = "Export collection",

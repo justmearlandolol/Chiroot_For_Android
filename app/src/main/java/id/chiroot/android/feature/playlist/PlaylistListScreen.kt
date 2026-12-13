@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import id.chiroot.android.core.data.sample.SampleData
 import id.chiroot.android.core.designsystem.ChirootDimens
 import id.chiroot.android.ui.components.PlaylistRow

@@ -91,7 +91,6 @@ fun PersonalizationTab(
                     modifier = Modifier.weight(1f),
                 )
                 ThemeOption(
-                    mode = ThemeMode.Light,
                     label = "Light",
                     icon = Icons.Filled.LightMode,
                     previewColor = ChirootColors.BackgroundLight,
@@ -100,7 +99,6 @@ fun PersonalizationTab(
                     modifier = Modifier.weight(1f),
                 )
                 ThemeOption(
-                    mode = ThemeMode.System,
                     label = "System",
                     icon = Icons.Filled.SettingsBrightness,
                     previewColor = ChirootColors.SurfaceContainerHighestDark,

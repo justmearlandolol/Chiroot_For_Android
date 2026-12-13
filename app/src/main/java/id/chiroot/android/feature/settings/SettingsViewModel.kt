@@ -75,10 +75,7 @@ class SettingsViewModel(
         fun factory(graph: AppGraph): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(
-                    modelClass: Class<T>,
-                    extras: androidx.lifecycle.ViewModelProvider.CreationExtras,
-                ): T {
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     return SettingsViewModel(
                         sessionRepository = graph.sessionRepository,
                         adminAccessRepository = graph.adminAccessRepository,
