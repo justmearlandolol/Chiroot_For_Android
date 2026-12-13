@@ -90,6 +90,8 @@ android {
 
     testOptions {
         unitTests {
+            // Asset/font tests read res/ and src/ from the module directory.
+            all { it.workingDir = project.projectDir }
             // Robolectric screenshot tests need merged resources and the manifest.
             isIncludeAndroidResources = true
             all {

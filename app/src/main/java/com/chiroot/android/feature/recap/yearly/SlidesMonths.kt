@@ -84,7 +84,7 @@ fun MonthsSlide(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(178.dp)
+                    .height(186.dp)
                     .slideIn(animation.row(1)),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.Bottom
@@ -130,32 +130,37 @@ private fun MonthBar(
             .semantics {
                 contentDescription = "$label, ${NumberFormat.thousands(minutes)} menit"
             },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Bottom
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Fixed rows for the value and the label, flexible row for the bar itself. Using
+        // weights guarantees the label is never clipped, whatever the bar height is.
         Text(
             text = if (minutes > 0) NumberFormat.thousands(minutes) else "0",
             style = ReportType.BarValue,
-            color = Color.White.copy(alpha = 0.82f),
+            color = Color.White.copy(alpha = 0.85f),
             maxLines = 1
         )
         Spacer(Modifier.height(5.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(fraction.coerceIn(0.02f, 1f))
-                .clip(RoundedCornerShape(topStart = 7.dp, topEnd = 7.dp, bottomStart = 3.dp, bottomEnd = 3.dp))
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.98f), Color.White.copy(alpha = 0.55f))
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(fraction.coerceIn(0.03f, 1f))
+                    .clip(
+                        RoundedCornerShape(topStart = 7.dp, topEnd = 7.dp, bottomStart = 3.dp, bottomEnd = 3.dp)
                     )
-                )
-        )
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.98f), Color.White.copy(alpha = 0.55f))
+                        )
+                    )
+            )
+        }
         Spacer(Modifier.height(6.dp))
         ReportLabel(
             text = label,
-            style = ReportType.BarLabel.copy(fontSize = 8.6.sp, letterSpacing = 0.2.sp),
-            color = Color.White.copy(alpha = 0.82f),
+            style = ReportType.BarLabel.copy(fontSize = 8.6.sp, letterSpacing = 0.1.sp),
+            color = Color.White.copy(alpha = 0.85f),
             align = androidx.compose.ui.text.style.TextAlign.Center,
             maxLines = 1
         )
