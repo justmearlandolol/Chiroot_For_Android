@@ -51,13 +51,28 @@ class SlideRenderTest {
         composeRule.setContent { ChirootTheme(darkTheme = true) { content() } }
         composeRule.waitForIdle()
         val bitmap: Bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
-        val dir = File("build/reports/recap-slides").apply { mkdirs() }
-        File(dir, "$name.png").outputStream().use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        // Robolectric's working directory is the module dir (app/), but be explicit so the
+        // CI artifact glob always matches even if that changes.
+        val dir = File("app/build/reports/recap-slides").apply { mkdirs() }.takeIf { it.canWrite() }
+            ?: File("build/reports/recap-slides").apply { mkdirs() }
+        val out = File(dir, "$name.png")
+        out.outputStream().use { stream ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
         }
+        println("rendered ${out.absolutePath} (${out.length()} bytes)")
+        renderedFiles.add(out.absolutePath)
     }
 
     private fun settled() = SlideAnimation(reduceMotion = true)
+
+    @org.junit.After
+    fun reportRenders() {
+        if (System.getProperty("chiroot.renderSlides") != "true") return
+        println("RENDERED_COUNT=${renderedFiles.size}")
+        renderedFiles.forEach { println("RENDERED_FILE=$it") }
+    }
+
+    private val renderedFiles = mutableListOf<String>()
 
     @Test
     fun slide01_hero() {
