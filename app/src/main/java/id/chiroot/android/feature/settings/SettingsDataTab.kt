@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Database
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Warning
@@ -50,7 +50,7 @@ fun DataBackupTab(
     ) {
         SectionCard(
             title = "Collection Backup",
-            icon = Icons.Filled.Storage,
+            icon = Icons.Filled.Backup,
         ) {
             Text(
                 text = "Export collection",
