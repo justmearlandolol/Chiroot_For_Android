@@ -52,7 +52,8 @@ class SlideRenderTest {
             return
         }
         composeRule.setContent { ChirootTheme(darkTheme = true) { content() } }
-        composeRule.waitForIdle()
+        // Advance far enough for the entrance choreography to land on its final frame.
+        composeRule.mainClock.advanceTimeBy(3_000)
         val bitmap: Bitmap = try {
             composeRule.onRoot().captureToImage().asAndroidBitmap()
         } catch (t: Throwable) {
@@ -89,6 +90,13 @@ class SlideRenderTest {
     }
 
     private val renderedFiles = mutableListOf<String>()
+
+    // Compose's clock is driven manually: the slides contain real animations, so the
+    // default "wait until idle" would never settle in a JVM test.
+    @get:org.junit.Before
+    fun pauseComposeClock() {
+        composeRule.mainClock.autoAdvance = false
+    }
 
     @Test
     fun slide01_hero() {
