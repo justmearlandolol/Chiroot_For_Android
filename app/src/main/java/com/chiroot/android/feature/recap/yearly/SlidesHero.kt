@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -21,9 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -33,10 +31,11 @@ import com.chiroot.android.data.model.YearlyRecap
 import com.chiroot.android.ui.components.NumberFormat
 
 /**
- * Slide 1 — Hero (yearly-01.png).
+ * Slide 1 - Hero (yearly-01.png).
  *
- * Black vinyl artwork, "2025 / RECAP" stacked display type, period + minutes line,
- * and a bordered pill with plays / unique songs / unique artists.
+ * Layout numbers come from the reference capture (360dp viewport, DPR 2.4):
+ * eyebrow baseline 30dp, headline block 361..410dp with 34dp cap height, subtitle at
+ * 452dp, pill at 486dp, all on a 16dp gutter.
  */
 @Composable
 fun HeroSlide(
@@ -45,83 +44,90 @@ fun HeroSlide(
     modifier: Modifier = Modifier
 ) {
     Box(modifier.fillMaxSize()) {
-        VinylBackdrop(
+        VinylScene(
+            ellipses = HeroVinyl,
             progress = animation.artworkProgress,
-            modifier = Modifier.graphicsLayer {
-                // Very slow scale-in; reads as the record settling, not as a zoom.
-                val p = animation.artworkProgress
-                scaleX = 0.94f + 0.06f * p
-                scaleY = 0.94f + 0.06f * p
-                alpha = 0.55f + 0.45f * p
-            }
+            modifier = Modifier.fillMaxSize()
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val stageWidth = maxWidth
-            val tight = stageWidth < 380.dp
+            val tight = stageWidth < 350.dp
             Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(start = 26.dp, end = 26.dp, bottom = 74.dp),
-                verticalArrangement = Arrangement.Bottom
+                    .padding(start = 16.dp, end = 16.dp, top = 30.dp, bottom = 44.dp)
             ) {
-                SlideEyebrow(
-                    text = "CHIROOT · YEARLY RECAP",
-                    color = Color.White.copy(alpha = 0.94f),
-                    modifier = Modifier.padding(bottom = 20.dp)
+                ReportLabel(
+                    text = "Chiroot · Yearly Recap",
+                    style = ReportType.Kicker,
+                    color = Color.White.copy(alpha = 0.80f),
+                    modifier = Modifier.slideIn(animation.row(0))
                 )
-                Text(
-                    text = recap.year.toString(),
-                    color = Color.White,
-                    fontSize = if (tight) 62.sp else 80.sp,
-                    fontWeight = FontWeight.Black,
-                    lineHeight = (if (tight) 58 else 72).sp,
-                    letterSpacing = (-2).sp,
-                    modifier = Modifier.semantics { heading() }
-                )
-                Text(
-                    text = "RECAP",
-                    color = Color.White,
-                    fontSize = if (tight) 62.sp else 80.sp,
-                    fontWeight = FontWeight.Black,
-                    lineHeight = (if (tight) 62 else 74).sp,
-                    letterSpacing = (-2).sp
-                )
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    text = "JANUARI — DESEMBER · ${NumberFormat.thousands(recap.totalListeningMinutes)} menit didengarkan",
-                    color = Color.White.copy(alpha = 0.94f),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(Modifier.height(18.dp))
-                Box(
-                    Modifier
-                        .border(
-                            1.dp,
-                            Color.White.copy(alpha = 0.38f),
-                            RoundedCornerShape(30.dp)
-                        )
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                ) {
+                Box(Modifier.weight(1f))
+                Column(Modifier.slideIn(animation.row(1))) {
                     Text(
-                        text = "${NumberFormat.thousands(recap.totalPlays)} KALI PUTAR · " +
-                            "${recap.uniqueTrackCount} LAGU · ${recap.uniqueArtistCount} ARTIS",
-                        color = Color.White.copy(alpha = 0.96f),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.7.sp
+                        text = recap.year.toString(),
+                        style = ReportType.HeroTitle,
+                        color = Color.White,
+                        modifier = Modifier.semantics { heading() },
+                        maxLines = 1
+                    )
+                    Text(
+                        text = "RECAP",
+                        style = ReportType.HeroTitle,
+                        color = Color.White,
+                        maxLines = 1
                     )
                 }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = heroSubtitle(recap),
+                    style = ReportType.HeroSub,
+                    color = Color.White.copy(alpha = 0.84f),
+                    modifier = Modifier.slideIn(animation.row(2))
+                )
+                Spacer(Modifier.height(16.dp))
+                Box(
+                    Modifier
+                        .slideIn(animation.row(3))
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .border(1.5.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = heroPill(tight, recap),
+                        style = ReportType.Pill,
+                        color = Color.White
+                    )
+                }
+                Spacer(Modifier.height(if (tight) 18.dp else 40.dp))
             }
         }
     }
 }
 
+private fun heroSubtitle(recap: YearlyRecap): String {
+    val period = "JANUARI — DESEMBER"
+    val minutes = NumberFormat.thousands(recap.totalListeningMinutes)
+    return "$period · $minutes menit didengarkan"
+}
+
+private fun heroPill(tight: Boolean, recap: YearlyRecap): String {
+    val plays = NumberFormat.thousands(recap.totalPlays)
+    return if (tight) {
+        "$plays putar · ${recap.uniqueTrackCount} lagu"
+    } else {
+        "$plays kali putar · ${recap.uniqueTrackCount} lagu · ${recap.uniqueArtistCount} artis"
+    }
+}
+
 /**
- * Slide 7 — My Evolution (yearly-07.png).
+ * Slide 7 - Evolution (yearly-07.png).
  *
- * Four metric rows with YoY pills. When there is no previous year the comparison is
- * replaced with an explicit explanation — never an invented percentage.
+ * Contact sheet positions: h2 214dp, sub 244dp, four rows starting 281dp with a 45dp
+ * pitch, footnote 454dp. Rows use the reference's `1fr auto auto` grid: label, value,
+ * delta chip.
  */
 @Composable
 fun EvolutionSlide(
@@ -129,149 +135,140 @@ fun EvolutionSlide(
     animation: SlideAnimation,
     modifier: Modifier = Modifier
 ) {
-    val previous = recap.previousYear
     Box(modifier.fillMaxSize()) {
-        EvolutionArcs(progress = animation.artworkProgress)
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val stageWidth = maxWidth
-            val stageHeight = maxHeight
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(start = 24.dp, end = 24.dp, bottom = 74.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "MY EVOLUTION",
-                    color = Color.White,
-                    fontSize = if (stageWidth < 380.dp) 38.sp else 50.sp,
-                    fontWeight = FontWeight.Black,
-                    lineHeight = 50.sp,
-                    letterSpacing = (-1).sp,
-                    modifier = Modifier.semantics { heading() }
-                )
-                Text(
-                    text = "DIBANDING PERIODE SEBELUMNYA",
-                    color = Color.White.copy(alpha = 0.72f),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.2.sp
-                )
-                Spacer(Modifier.height(22.dp))
-
-                if (previous == null) {
-                    SlideNotice(
-                        "Belum ada data tahun sebelumnya, jadi perbandingan year-over-year " +
-                            "disembunyikan. Kami tidak mengarang persentase."
-                    )
-                } else {
-                    EvolutionRow(
-                        label = "MENIT DENGAR",
-                        value = NumberFormat.thousands(recap.totalListeningMinutes),
-                        delta = NumberFormat.percentDelta(recap.totalListeningMinutes, previous.totalListeningMinutes)
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    EvolutionRow(
-                        label = "TOTAL PUTAR",
-                        value = NumberFormat.thousands(recap.totalPlays),
-                        delta = NumberFormat.percentDelta(recap.totalPlays, previous.totalPlays)
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    EvolutionRow(
-                        label = "WAKTU DI APP",
-                        value = "${NumberFormat.thousands(recap.totalAppHours)}jam",
-                        delta = NumberFormat.percentDelta(recap.totalAppMinutes, previous.totalAppMinutes)
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    EvolutionRow(
-                        label = "LOOP REPLAY",
-                        value = "${NumberFormat.thousands(recap.totalLoops)}x",
-                        delta = null,
-                        badge = recap.loopSharePercent?.let { "${it.toInt()}% dari putaran" }
-                    )
-                }
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    text = recap.topArtists.firstOrNull()?.let { "Artis andalan: ${it.name}." }
-                        ?: "Belum ada artis andalan tahun ini.",
-                    color = Color.White.copy(alpha = 0.84f),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp
-                )
-            }
+        VinylScene(
+            ellipses = EvolutionVinyl,
+            progress = animation.artworkProgress,
+            modifier = Modifier.fillMaxSize()
+        )
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(start = 16.dp, end = 16.dp, top = 200.dp, bottom = 44.dp)
+        ) {
+            ReportLabel(
+                text = "My Evolution",
+                style = ReportType.H2,
+                color = Color.White,
+                modifier = Modifier
+                    .slideIn(animation.row(0))
+                    .semantics { heading() }
+            )
+            Spacer(Modifier.height(6.dp))
+            ReportLabel(
+                text = "Dibanding periode sebelumnya",
+                style = ReportType.H2Sub,
+                color = Color.White.copy(alpha = 0.76f),
+                modifier = Modifier.slideIn(animation.row(0))
+            )
+            Spacer(Modifier.height(18.dp))
+            val previous = recap.previousYear
+            EvoRow(
+                label = "Menit dengar",
+                value = NumberFormat.thousands(recap.totalListeningMinutes),
+                delta = deltaLabel(recap.totalListeningMinutes, previous?.totalListeningMinutes),
+                modifier = Modifier.slideIn(animation.row(1))
+            )
+            Spacer(Modifier.height(9.dp))
+            EvoRow(
+                label = "Total putar",
+                value = NumberFormat.thousands(recap.totalPlays),
+                delta = deltaLabel(recap.totalPlays, previous?.totalPlays),
+                modifier = Modifier.slideIn(animation.row(2))
+            )
+            Spacer(Modifier.height(9.dp))
+            EvoRow(
+                label = "Waktu di app",
+                value = "${NumberFormat.thousands(recap.totalAppHours)}jam",
+                delta = deltaLabel(recap.totalAppMinutes, previous?.totalAppMinutes),
+                modifier = Modifier.slideIn(animation.row(3))
+            )
+            Spacer(Modifier.height(9.dp))
+            EvoRow(
+                label = "Loop replay",
+                value = "${NumberFormat.thousands(recap.totalLoops)}x",
+                delta = recap.loopSharePercent?.let { "${it.toInt()}% dari putaran" } ?: "—",
+                neutral = true,
+                modifier = Modifier.slideIn(animation.row(4))
+            )
+            Spacer(Modifier.height(12.dp))
+            val anchor = recap.topArtists.firstOrNull()?.name
+            Text(
+                text = buildString {
+                    if (anchor != null) append("Artis andalan: $anchor. ")
+                    append("Tiap device yang login dengan akun Google yang sama ikut menambah angka ini.")
+                },
+                style = ReportType.Footnote,
+                color = Color.White.copy(alpha = 0.78f),
+                modifier = Modifier.slideIn(animation.row(4))
+            )
+            Spacer(Modifier.weight(1f))
         }
     }
 }
 
+/** Percentage delta vs the previous period, or an honest dash when there is no baseline. */
+internal fun deltaLabel(current: Int, previous: Int?): String {
+    if (previous == null || previous <= 0) return "—"
+    val delta = (current - previous).toDouble() / previous * 100.0
+    val rounded = kotlin.math.round(delta).toInt()
+    val sign = if (rounded > 0) "+" else ""
+    return "$sign$rounded%"
+}
+
 @Composable
-private fun EvolutionRow(
+private fun EvoRow(
     label: String,
     value: String,
-    delta: Int?,
-    badge: String? = null
+    delta: String,
+    modifier: Modifier = Modifier,
+    neutral: Boolean = false
 ) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.20f), RoundedCornerShape(16.dp))
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = listOfNotNull(
-                    label,
-                    value,
-                    delta?.let { if (it >= 0) "naik $it persen" else "turun ${-it} persen" },
-                    badge
-                ).joinToString(", ")
-            },
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.Black.copy(alpha = 0.22f))
+            .border(1.5.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = label,
-            color = Color.White.copy(alpha = 0.80f),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.0.sp,
+            style = ReportType.EvoKey,
+            color = Color.White.copy(alpha = 0.86f),
             modifier = Modifier.weight(1f)
         )
         Text(
             text = value,
-            color = Color.White,
-            fontSize = 23.sp,
-            fontWeight = FontWeight.Black
+            style = ReportType.EvoValue,
+            color = Color.White
         )
-        val token = badge ?: delta?.let { if (it >= 0) "+$it%" else "$it%" }
-        if (token != null) {
-            Spacer(Modifier.width(10.dp))
-            val rising = delta != null && delta >= 0
-            Box(
-                Modifier
-                    .background(
-                        color = when {
-                            badge != null -> Color.White.copy(alpha = 0.16f)
-                            rising -> Color(0xFF1F7A4D).copy(alpha = 0.88f)
-                            else -> Color(0xFF8E2A1E).copy(alpha = 0.88f)
-                        },
-                        shape = RoundedCornerShape(20.dp)
-                    )
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = token,
-                    color = Color.White,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        Spacer(Modifier.widthIn(min = 10.dp))
+        val up = delta.startsWith("+")
+        val down = delta.startsWith("-")
+        val (bg, fg) = when {
+            neutral -> Color.White.copy(alpha = 0.14f) to Color.White
+            up -> Color(0xFF2EF096).copy(alpha = 0.22f) to Color(0xFF9DFFCD)
+            down -> Color(0xFFFF5A5A).copy(alpha = 0.20f) to Color(0xFFFFC0C0)
+            else -> Color.White.copy(alpha = 0.14f) to Color.White.copy(alpha = 0.8f)
+        }
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(bg)
+                .padding(horizontal = 8.dp, vertical = 3.dp)
+        ) {
+            Text(text = delta, style = ReportType.EvoDelta, color = fg, maxLines = 1)
         }
     }
 }
 
 /**
- * Slide 9 — Outro (yearly-09.png).
+ * Slide 9 - Outro (yearly-09.png).
  *
- * Side-by-side top artists/songs, the big minutes total, and a player CTA that only
- * exists when real playback is available.
+ * Two ranked columns at 73dp, minutes at 346dp, note at 394dp, full-width white pill
+ * button. Footer hint is intentionally empty on this slide, as in the reference.
  */
 @Composable
 fun OutroSlide(
@@ -281,113 +278,133 @@ fun OutroSlide(
     modifier: Modifier = Modifier
 ) {
     Box(modifier.fillMaxSize()) {
-        VinylBackdrop(progress = animation.artworkProgress)
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
+        VinylScene(
+            ellipses = OutroVinyl,
+            progress = animation.artworkProgress,
+            modifier = Modifier.fillMaxSize()
         )
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 70.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 560.dp),
-                horizontalArrangement = Arrangement.spacedBy(22.dp)
+                    .widthIn(max = 420.dp)
+                    .slideIn(animation.row(0)),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                TopList(
-                    heading = "TOP ARTISTS",
-                    items = recap.topArtists.map { it.name },
+                OutroColumn(
+                    title = "Top Artists",
+                    rows = recap.topArtists.take(5).map { it.name },
                     modifier = Modifier.weight(1f)
                 )
-                TopList(
-                    heading = "TOP SONGS",
-                    items = recap.topTracks.map { it.title },
+                OutroColumn(
+                    title = "Top Songs",
+                    rows = recap.topTracks.take(5).map { it.title },
                     modifier = Modifier.weight(1f)
                 )
             }
-            Spacer(Modifier.height(30.dp))
-            Text(
-                text = "MINUTES LISTENED",
-                color = Color.White.copy(alpha = 0.80f),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 2.sp
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = NumberFormat.thousands(recap.totalListeningMinutes),
-                color = Color.White,
-                fontSize = 62.sp,
-                fontWeight = FontWeight.Black,
-                lineHeight = 64.sp
-            )
+            Spacer(Modifier.height(16.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.slideIn(animation.row(2))
+            ) {
+                ReportLabel(
+                    text = "Minutes listened",
+                    style = ReportType.OutroKey,
+                    color = Color.White.copy(alpha = 0.66f),
+                    align = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                Text(
+                    text = NumberFormat.thousands(recap.totalListeningMinutes),
+                    style = ReportType.OutroNumber,
+                    color = Color.White
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Text(
                 text = "TAHUN ${recap.year} · ${recap.totalListeningHours} jam di Chiroot · " +
                     "${NumberFormat.thousands(recap.totalPlays)} putaran",
-                color = Color.White.copy(alpha = 0.88f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
+                style = ReportType.OutroNote,
+                color = Color.White.copy(alpha = 0.76f),
+                modifier = Modifier.slideIn(animation.row(3))
             )
-            if (onOpenPlayer != null) {
-                Spacer(Modifier.height(24.dp))
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(Color.White)
-                        .clickable(onClick = onOpenPlayer)
-                        .padding(horizontal = 30.dp, vertical = 14.dp)
-                ) {
+            Spacer(Modifier.height(26.dp))
+            Box(
+                Modifier
+                    .slideIn(animation.row(4))
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color.White)
+                    .clickable(enabled = onOpenPlayer != null) { onOpenPlayer?.invoke() }
+                    .padding(horizontal = 30.dp, vertical = 15.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Buka Player ✦",
-                        color = Color(0xFF0A0A0A),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        text = "Buka Player",
+                        style = ReportType.DoneLabel,
+                        color = Color(0xFF08080A)
                     )
+                    Spacer(Modifier.widthIn(min = 7.dp))
+                    SparkGlyph()
                 }
             }
+            Spacer(Modifier.height(28.dp))
         }
     }
 }
 
 @Composable
-private fun TopList(
-    heading: String,
-    items: List<String>,
+private fun OutroColumn(
+    title: String,
+    rows: List<String>,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.semantics(mergeDescendants = true) { }) {
-        Text(
-            text = heading,
-            color = Color.White.copy(alpha = 0.72f),
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.6.sp
+    Column(modifier) {
+        ReportLabel(
+            text = title,
+            style = ReportType.OutroKey,
+            color = Color.White.copy(alpha = 0.62f)
         )
-        Spacer(Modifier.height(10.dp))
-        if (items.isEmpty()) {
-            Text(
-                text = "Belum ada data",
-                color = Color.White.copy(alpha = 0.55f),
-                fontSize = 13.sp
-            )
-        } else {
-            items.take(5).forEachIndexed { index, name ->
+        Spacer(Modifier.height(7.dp))
+        rows.forEachIndexed { index, row ->
+            Row(Modifier.padding(vertical = 2.dp)) {
                 Text(
-                    text = "${index + 1} $name",
-                    color = Color.White.copy(alpha = 0.95f),
-                    fontSize = 14.sp,
-                    lineHeight = 22.sp,
-                    fontWeight = if (index == 0) FontWeight.Bold else FontWeight.Normal
+                    text = "${index + 1}",
+                    style = ReportType.OutroRow,
+                    color = Color.White.copy(alpha = 0.55f)
+                )
+                Spacer(Modifier.widthIn(min = 6.dp))
+                Text(
+                    text = row,
+                    style = ReportType.OutroRow,
+                    color = Color.White.copy(alpha = 0.92f),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
         }
+    }
+}
+
+/** Four-point sparkle from the reference's "Buka Player ✦" label (the font has no U+2726). */
+@Composable
+private fun SparkGlyph() {
+    androidx.compose.foundation.Canvas(Modifier.height(12.dp).widthIn(min = 12.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val r = size.minDimension / 2f
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(cx, cy - r)
+            quadraticBezierTo(cx + r * 0.12f, cy - r * 0.12f, cx + r, cy)
+            quadraticBezierTo(cx + r * 0.12f, cy + r * 0.12f, cx, cy + r)
+            quadraticBezierTo(cx - r * 0.12f, cy + r * 0.12f, cx - r, cy)
+            quadraticBezierTo(cx - r * 0.12f, cy - r * 0.12f, cx, cy - r)
+            close()
+        }
+        drawPath(path, Color(0xFF08080A))
     }
 }

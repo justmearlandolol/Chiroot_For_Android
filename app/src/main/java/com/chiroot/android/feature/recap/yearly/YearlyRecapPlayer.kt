@@ -236,7 +236,9 @@ private fun SlideHost(
         footerLabel = slide.footerLabel,
         background = slide.background,
         onSelectSlide = onSelect,
-        preview = preview
+        preview = preview,
+        // Yellow slides need black chrome: the reference switches rail/footer ink.
+        ink = if (slide.isLightStage) Color(0xFF101013) else Color.White
     ) {
         when (slide) {
             YearlySlide.Hero -> HeroSlide(recap, animation)

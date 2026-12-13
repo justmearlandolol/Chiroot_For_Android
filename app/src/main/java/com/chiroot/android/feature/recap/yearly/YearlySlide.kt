@@ -27,6 +27,13 @@ enum class YearlySlide(
     Months("Timeline", 9_000L, RecapPalette.MonthsBg, "Menit dengar per bulan"),
     Outro("Recap", 0L, Color.Black, "Ringkasan akhir tahun");
 
+    /**
+     * True for the yellow stages (top song, words). The published report flips the
+     * progress rail and footer ink to near-black on those slides, so the chrome follows
+     * the slide rather than being hard-coded white.
+     */
+    val isLightStage: Boolean get() = this == TopSong || this == Words
+
     companion object {
         val all: List<YearlySlide> = entries.toList()
         const val COUNT = 9

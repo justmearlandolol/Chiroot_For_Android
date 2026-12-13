@@ -9,3 +9,6 @@ captures/
 .cxx
 *.apk
 *.aab
+
+# Local review scratch: reference PNGs and measurement probes are not app sources.
+.review/

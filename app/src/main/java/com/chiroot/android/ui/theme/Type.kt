@@ -2,21 +2,18 @@ package com.chiroot.android.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
  * Type scale.
  *
- * The report font from `Chiroot-Reports.zip` was **not** shipped because
- * `font-license.txt` was missing from the uploads: redistribution could not be
- * verified. The platform sans (Roboto) is used instead, with the report's
- * weight/letterspacing rhythm reproduced by hand. See
- * docs/YEARLY_RECAP_SPEC.md §Typography for the swap procedure once the license
- * arrives.
+ * Everything renders in [PlusJakartaSans] - the report font supplied with the project.
+ * Sizes are tuned against the nine `yearly-0*.png` references measured at a 360dp-wide
+ * device: the native recap matches the reference cap heights, not just the nominal
+ * CSS `clamp()` values. See `docs/TYPOGRAPHY_SPEC.md` for the measurement table.
  */
-private val Sans = FontFamily.SansSerif
+private val Sans = PlusJakartaSans
 
 val ChirootTypography = Typography(
     displayLarge = TextStyle(
