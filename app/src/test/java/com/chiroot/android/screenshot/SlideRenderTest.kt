@@ -212,10 +212,10 @@ class SlideRenderTest {
         if (depth > 40) return
         node.text?.toString()?.takeIf { it.isNotBlank() }?.let { out += it }
         node.contentDescription?.toString()?.takeIf { it.isNotBlank() }?.let { out += it }
+        // Children of a virtual tree are addressed through AccessibilityNodeInfo.getChild(),
+        // which is public and resolves through the provider for us.
         for (i in 0 until node.childCount) {
-            val childId = node.getChildId(i)
-            if (childId == android.view.accessibility.AccessibilityNodeInfo.UNDEFINED_ITEM_ID) continue
-            val child = provider.createAccessibilityNodeInfo(childId) ?: continue
+            val child = node.getChild(i) ?: continue
             walkAccessibility(provider, child, out, depth + 1)
             child.recycle()
         }
