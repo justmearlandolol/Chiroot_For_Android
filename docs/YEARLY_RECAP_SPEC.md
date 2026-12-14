@@ -77,3 +77,14 @@ codepoints.
 `YearlySlideOrderTest` locks count, order, durations, footer labels, and the
 never-auto-advance rule. `YearlyRecapViewModelTest` covers ready/empty/failure/retry and
 the out-of-window path. `YearlyRecapDataTest` guards formatting and empty-state honesty.
+
+### Render verification (Phase 2.1)
+
+The nine slides are rendered by `./gradlew renderSlides` and then **verified**, not merely
+photographed. `tools/verify_renders.py` runs as a hard CI gate and fails when a render is
+missing, blank, the wrong size, prints copy the references do not, or contains a glyph the
+bundled font cannot draw. All user-visible slide copy is centralised in `ReportCopy` so the same
+strings are asserted on the JVM and against the composed tree.
+
+Chrome (progress rail, footer hint) is part of every render: the harness renders through the
+production `SlideHost`, with deterministic insets supplied to `YearlySlideFrame`.

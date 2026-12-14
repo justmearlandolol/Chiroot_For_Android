@@ -38,6 +38,7 @@ Docs:
 | [docs/TYPOGRAPHY_SPEC.md](docs/TYPOGRAPHY_SPEC.md) | Measured type/layout table derived from the reference PNGs |
 | [docs/FONT_INTEGRATION.md](docs/FONT_INTEGRATION.md) | WOFF2 → TTF conversion, weights, OFL compliance, glyph gaps |
 | [docs/ASSET_INTEGRATION.md](docs/ASSET_INTEGRATION.md) | Cover artwork provenance, extraction boxes, mapping rules |
+| [docs/PHASE_2_1_REPORT.md](docs/PHASE_2_1_REPORT.md) | P0/P1 corrections, hard render gate, measured deviations |
 | [docs/YEARLY_REPORT_DATA_CONTRACT.md](docs/YEARLY_REPORT_DATA_CONTRACT.md) | Shared yearly data contract (Android + website) |
 
 ## Yearly recap availability
