@@ -1,0 +1,273 @@
+== summary ==
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:assembleDebugUnitTest UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+
+> Task :app:prepareRobolectricRuntime
+robolectric-offline: android-all-instrumented-14-robolectric-10818077-i6.jar (150646262 bytes)
+
+> Task :app:processDebugJavaRes UP-TO-DATE
+== signals ==
+    HARNESS_TEXT=08-months|Total 9.063 menit · 3.021 putaran · 5 lagu berbeda.
+    HARNESS_TEXT=08-months|TAP / 
+    HARNESS_TEXT=08-months| UNTUK LANJUT
+    HARNESS_TEXT=08-months|TIMELINE
+com.chiroot.android.screenshot.SlideRenderTest > slide08_months PASSED
+com.chiroot.android.screenshot.SlideRenderTest > slide07_evolution STANDARD_OUT
+    HARNESS_TEXT=07-evolution|MY EVOLUTION
+    HARNESS_TEXT=07-evolution|DIBANDING PERIODE SEBELUMNYA
+    HARNESS_TEXT=07-evolution|Menit dengar
+    HARNESS_TEXT=07-evolution|9.063
+    HARNESS_TEXT=07-evolution|+66%
+    HARNESS_TEXT=07-evolution|Total putar
+    HARNESS_TEXT=07-evolution|3.021
+    HARNESS_TEXT=07-evolution|Waktu di app
+    HARNESS_TEXT=07-evolution|163jam
+    HARNESS_TEXT=07-evolution|+59%
+    HARNESS_TEXT=07-evolution|Loop replay
+    HARNESS_TEXT=07-evolution|477x
+    HARNESS_TEXT=07-evolution|16% dari putaran
+    HARNESS_TEXT=07-evolution|Artis andalan: HONNE. Tiap device yang login dengan akun Google yang sama ikut menambah angka ini.
+    HARNESS_TEXT=07-evolution|TAP / 
+    HARNESS_TEXT=07-evolution| UNTUK LANJUT
+    HARNESS_TEXT=07-evolution|EVOLUTION
+com.chiroot.android.screenshot.SlideRenderTest > slide07_evolution PASSED
+com.chiroot.android.screenshot.SlideRenderTest > slide02_minutes STANDARD_OUT
+    HARNESS_TEXT=02-minutes|MY MINUTES LISTENED
+    HARNESS_TEXT=02-minutes|9.063
+    HARNESS_TEXT=02-minutes|MENIT
+    HARNESS_TEXT=02-minutes|Setara 151 jam 3 menit di dalam app — dari buka Chiroot sampai lagu terakhir, digabung dari semua device yang login.
+    HARNESS_TEXT=02-minutes|WAKTU DI APP
+    HARNESS_TEXT=02-minutes|163jam
+    HARNESS_TEXT=02-minutes|LAGU DIPUTAR
+    HARNESS_TEXT=02-minutes|3.021
+    HARNESS_TEXT=02-minutes|DI-LOOP ULANG
+    HARNESS_TEXT=02-minutes|477
+    HARNESS_TEXT=02-minutes|ARTIS UNIK
+    HARNESS_TEXT=02-minutes|5
+    HARNESS_TEXT=02-minutes|TAP / 
+    HARNESS_TEXT=02-minutes| UNTUK LANJUT
+    HARNESS_TEXT=02-minutes|MINUTES
+com.chiroot.android.screenshot.SlideRenderTest > slide02_minutes PASSED
+com.chiroot.android.screenshot.SlideRenderTest > slide05_topSong STANDARD_OUT
+    HARNESS_TEXT=05-top-song|MY TOP SONG
+    HARNESS_TEXT=05-top-song|DAY 1
+    HARNESS_TEXT=05-top-song|HONNE
+    HARNESS_TEXT=05-top-song|TOTAL PLAYS
+    HARNESS_TEXT=05-top-song|876
+    HARNESS_TEXT=05-top-song|DI-LOOP
+    HARNESS_TEXT=05-top-song|141x
+    HARNESS_TEXT=05-top-song|TOP 29% DARI TOTAL WAKTU DENGAR KAMU
+    HARNESS_TEXT=05-top-song|TAP / 
+    HARNESS_TEXT=05-top-song| UNTUK LANJUT
+    HARNESS_TEXT=05-top-song|TOP SONG
+com.chiroot.android.screenshot.SlideRenderTest > slide05_topSong PASSED
+com.chiroot.android.screenshot.SlideRenderTest > slide04_topArtists STANDARD_OUT
+    HARNESS_TEXT=04-top-artists|MY TOP ARTISTS
+    HARNESS_TEXT=04-top-artists|SIAPA YANG PALING SERING KAMU PUTAR
+    HARNESS_TEXT=04-top-artists|1
+    HARNESS_TEXT=04-top-artists|H
+    HARNESS_TEXT=04-top-artists|HONNE
+    HARNESS_TEXT=04-top-artists|2.628 menit
+    HARNESS_TEXT=04-top-artists|876x
+    HARNESS_TEXT=04-top-artists|2
+    HARNESS_TEXT=04-top-artists|Her's
+    HARNESS_TEXT=04-top-artists|2.211 menit
+    HARNESS_TEXT=04-top-artists|737x
+    HARNESS_TEXT=04-top-artists|3
+    HARNESS_TEXT=04-top-artists|LA
+    HARNESS_TEXT=04-top-artists|Lily Allen
+    HARNESS_TEXT=04-top-artists|1.797 menit
+    HARNESS_TEXT=04-top-artists|599x
+    HARNESS_TEXT=04-top-artists|4
+    HARNESS_TEXT=04-top-artists|MT
+    HARNESS_TEXT=04-top-artists|Malcolm Todd
+    HARNESS_TEXT=04-top-artists|1.383 menit
+    HARNESS_TEXT=04-top-artists|461x
+    HARNESS_TEXT=04-top-artists|5
+    HARNESS_TEXT=04-top-artists|C
+    HARNESS_TEXT=04-top-artists|Coldplay
+    HARNESS_TEXT=04-top-artists|1.044 menit
+    HARNESS_TEXT=04-top-artists|348x
+    HARNESS_TEXT=04-top-artists|TAP / 
+    HARNESS_TEXT=04-top-artists| UNTUK LANJUT
+    HARNESS_TEXT=04-top-artists|TOP ARTISTS
+com.chiroot.android.screenshot.SlideRenderTest > slide04_topArtists PASSED
+com.chiroot.android.screenshot.SlideRenderTest > slide09_outro STANDARD_OUT
+    HARNESS_TEXT=09-outro|TOP ARTISTS
+    HARNESS_TEXT=09-outro|1
+    HARNESS_TEXT=09-outro|HONNE
+    HARNESS_TEXT=09-outro|2
+    HARNESS_TEXT=09-outro|Her's
+    HARNESS_TEXT=09-outro|3
+    HARNESS_TEXT=09-outro|Lily Allen
+    HARNESS_TEXT=09-outro|4
+    HARNESS_TEXT=09-outro|Malcolm Todd
+    HARNESS_TEXT=09-outro|5
+    HARNESS_TEXT=09-outro|Coldplay
+    HARNESS_TEXT=09-outro|TOP SONGS
+    HARNESS_TEXT=09-outro|Day 1
+    HARNESS_TEXT=09-outro|Harvey
+    HARNESS_TEXT=09-outro|Smile
+    HARNESS_TEXT=09-outro|Sweet Boy
+    HARNESS_TEXT=09-outro|Hymn for the Weekend
+    HARNESS_TEXT=09-outro|MINUTES LISTENED
+    HARNESS_TEXT=09-outro|9.063
+    HARNESS_TEXT=09-outro|TAHUN 2025 · 163 jam di Chiroot · 3.021 putaran
+    HARNESS_TEXT=09-outro|Buka Player
+    HARNESS_TEXT=09-outro|TAP / 
+    HARNESS_TEXT=09-outro| UNTUK LANJUT
+    HARNESS_TEXT=09-outro|RECAP
+com.chiroot.android.screenshot.SlideRenderTest > slide09_outro PASSED
+com.chiroot.android.screenshot.SlideRenderTest > slide03_topSongs STANDARD_OUT
+    HARNESS_TEXT=03-top-songs|MY TOP SONGS
+    HARNESS_TEXT=03-top-songs|TAHUN 2025 · DIURUTKAN DARI MENIT DENGAR
+    HARNESS_TEXT=03-top-songs|1
+    HARNESS_TEXT=03-top-songs|Day 1
+    HARNESS_TEXT=03-top-songs|HONNE
+    HARNESS_TEXT=03-top-songs|876x
+    HARNESS_TEXT=03-top-songs|2
+    HARNESS_TEXT=03-top-songs|Harvey
+    HARNESS_TEXT=03-top-songs|Her's
+    HARNESS_TEXT=03-top-songs|737x
+    HARNESS_TEXT=03-top-songs|3
+    HARNESS_TEXT=03-top-songs|Smile
+    HARNESS_TEXT=03-top-songs|Lily Allen
+    HARNESS_TEXT=03-top-songs|599x
+    HARNESS_TEXT=03-top-songs|4
+    HARNESS_TEXT=03-top-songs|Sweet Boy
+    HARNESS_TEXT=03-top-songs|Malcolm Todd
+    HARNESS_TEXT=03-top-songs|461x
+    HARNESS_TEXT=03-top-songs|5
+    HARNESS_TEXT=03-top-songs|Hymn for the Weekend
+    HARNESS_TEXT=03-top-songs|Coldplay
+    HARNESS_TEXT=03-top-songs|348x
+    HARNESS_TEXT=03-top-songs|TAP / 
+    HARNESS_TEXT=03-top-songs| UNTUK LANJUT
+    HARNESS_TEXT=03-top-songs|TOP SONGS
+com.chiroot.android.screenshot.SlideRenderTest > slide03_topSongs PASSED
+com.chiroot.android.screenshot.SlideRenderTest STANDARD_OUT
+    HARNESS_AFTER rendered=9
+    HARNESS_RENDERED=01-hero.png (885172 bytes)
+    HARNESS_RENDERED=06-words.png (177909 bytes)
+    HARNESS_RENDERED=08-months.png (161929 bytes)
+    HARNESS_RENDERED=07-evolution.png (1012519 bytes)
+    HARNESS_RENDERED=02-minutes.png (453379 bytes)
+    HARNESS_RENDERED=05-top-song.png (668808 bytes)
+    HARNESS_RENDERED=04-top-artists.png (1025298 bytes)
+    HARNESS_RENDERED=09-outro.png (912707 bytes)
+    HARNESS_RENDERED=03-top-songs.png (291189 bytes)
+BUILD SUCCESSFUL in 18s
+== test xml ==
+FILE app/build/test-results/renderSlides/TEST-com.chiroot.android.screenshot.SlideRenderTest.xml
+  suite tests=9 failures=0 errors=0 skipped=0 time=8.747
+  case: slide01_hero (5.656s)
+  case: slide06_words (0.272s)
+  case: slide08_months (0.275s)
+  case: slide07_evolution (0.531s)
+  case: slide02_minutes (0.285s)
+  case: slide05_topSong (0.422s)
+  case: slide04_topArtists (0.594s)
+  case: slide09_outro (0.492s)
+  case: slide03_topSongs (0.22s)
+  out: HARNESS_TEXT=01-hero|CHIROOT · YEARLY RECAP
+  out: HARNESS_TEXT=01-hero|2025
+  out: HARNESS_TEXT=01-hero|RECAP
+  out: HARNESS_TEXT=01-hero|JANUARI — DESEMBER · 9.063 menit didengarkan
+  out: HARNESS_TEXT=01-hero|3.021 kali putar · 5 lagu · 5 artis
+  out: HARNESS_TEXT=01-hero|TAP / 
+  out: HARNESS_TEXT=01-hero| UNTUK LANJUT
+  out: HARNESS_TEXT=06-words|WORDS TO DESCRIBE
+  out: HARNESS_TEXT=06-words|TAHUN 2025
+  out: HARNESS_TEXT=06-words|NIGHT OWL
+  out: HARNESS_TEXT=06-words|piringan hitam paling sering berputar lewat tengah malam
+  out: HARNESS_TEXT=06-words|MARATHONER
+  out: HARNESS_TEXT=06-words|ada satu hari yang kamu dengar lebih dari satu jam non-stop
+  out: HARNESS_TEXT=06-words|RESIDENT
+  out: HARNESS_TEXT=06-words|Chiroot jadi bagian rutinitas harian kamu
+  out: HARNESS_TEXT=06-words|Hari paling ramai: Rabu, 12 Nov — 62 menit.
+  out: HARNESS_TEXT=06-words|TAP / 
+  out: HARNESS_TEXT=06-words| UNTUK LANJUT
+  out: HARNESS_TEXT=06-words|WORDS
+  out: HARNESS_TEXT=08-months|MONTH BY MONTH
+  out: HARNESS_TEXT=08-months|MENIT DENGAR PER BULAN
+  out: HARNESS_TEXT=08-months|660
+  out: HARNESS_TEXT=08-months|JAN
+  out: HARNESS_TEXT=08-months|639
+  out: HARNESS_TEXT=08-months|FEB
+  out: HARNESS_TEXT=08-months|621
+  out: HARNESS_TEXT=08-months|MAR
+  out: HARNESS_TEXT=08-months|675
+  out: HARNESS_TEXT=08-months|APR
+  out: HARNESS_TEXT=08-months|729
+  out: HARNESS_TEXT=08-months|MEI
+  out: HARNESS_TEXT=08-months|705
+  out: HARNESS_TEXT=08-months|JUN
+  out: HARNESS_TEXT=08-months|762
+  out: HARNESS_TEXT=08-months|JUL
+  out: HARNESS_TEXT=08-months|825
+  out: HARNESS_TEXT=08-months|AGU
+  out: HARNESS_TEXT=08-months|798
+  out: HARNESS_TEXT=08-months|SEP
+  out: HARNESS_TEXT=08-months|855
+  out: HARNESS_TEXT=08-months|OKT
+  out: HARNESS_TEXT=08-months|906
+  out: HARNESS_TEXT=08-months|NOV
+  out: HARNESS_TEXT=08-months|888
+  out: HARNESS_TEXT=08-months|DES
+  out: HARNESS_TEXT=08-months|Total 9.063 menit · 3.021 putaran · 5 lagu berbeda.
+  out: HARNESS_TEXT=08-months|TAP / 
+  out: HARNESS_TEXT=08-months| UNTUK LANJUT
+  out: HARNESS_TEXT=08-months|TIMELINE
+  out: HARNESS_TEXT=07-evolution|MY EVOLUTION
+  out: HARNESS_TEXT=07-evolution|DIBANDING PERIODE SEBELUMNYA
+  out: HARNESS_TEXT=07-evolution|Menit dengar
+  out: HARNESS_TEXT=07-evolution|9.063
+  out: HARNESS_TEXT=07-evolution|+66%
+  out: HARNESS_TEXT=07-evolution|Total putar
+  out: HARNESS_TEXT=07-evolution|3.021
+  out: HARNESS_TEXT=07-evolution|Waktu di app
+  out: HARNESS_TEXT=07-evolution|163jam
+  out: HARNESS_TEXT=07-evolution|+59%
+  out: HARNESS_TEXT=07-evolution|Loop replay
+  out: HARNESS_TEXT=07-evolution|477x
+  out: HARNESS_TEXT=07-evolution|16% dari putaran
+  out: HARNESS_TEXT=07-evolution|Artis andalan: HONNE. Tiap device yang login dengan akun Google yang sama ikut menambah angka ini.
+  out: HARNESS_TEXT=07-evolution|TAP / 
+  out: HARNESS_TEXT=07-evolution| UNTUK LANJUT
+  out: HARNESS_TEXT=07-evolution|EVOLUTION
+  out: HARNESS_TEXT=02-minutes|MY MINUTES LISTENED
+  out: HARNESS_TEXT=02-minutes|9.063
+  out: HARNESS_TEXT=02-minutes|MENIT

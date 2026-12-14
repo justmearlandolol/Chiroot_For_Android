@@ -1,0 +1,26 @@
+{
+  "rendered": 9,
+  "expected": 9,
+  "slides": [
+    {"name": "01-hero", "bytes": 885172},
+    {"name": "06-words", "bytes": 177909},
+    {"name": "08-months", "bytes": 161929},
+    {"name": "07-evolution", "bytes": 1012519},
+    {"name": "02-minutes", "bytes": 453379},
+    {"name": "05-top-song", "bytes": 668808},
+    {"name": "04-top-artists", "bytes": 1025298},
+    {"name": "09-outro", "bytes": 912707},
+    {"name": "03-top-songs", "bytes": 291189}
+  ],
+  "texts": {
+    "01-hero": ["CHIROOT · YEARLY RECAP", "2025", "RECAP", "JANUARI — DESEMBER · 9.063 menit didengarkan", "3.021 kali putar · 5 lagu · 5 artis", "TAP / ", " UNTUK LANJUT"],
+    "06-words": ["WORDS TO DESCRIBE\nAT THAT TIME", "TAHUN 2025", "NIGHT OWL", "piringan hitam paling sering berputar lewat tengah malam", "MARATHONER", "ada satu hari yang kamu dengar lebih dari satu jam non-stop", "RESIDENT", "Chiroot jadi bagian rutinitas harian kamu", "Hari paling ramai: Rabu, 12 Nov — 62 menit.", "TAP / ", " UNTUK LANJUT", "WORDS"],
+    "08-months": ["MONTH BY MONTH", "MENIT DENGAR PER BULAN", "660", "JAN", "639", "FEB", "621", "MAR", "675", "APR", "729", "MEI", "705", "JUN", "762", "JUL", "825", "AGU", "798", "SEP", "855", "OKT", "906", "NOV", "888", "DES", "Total 9.063 menit · 3.021 putaran · 5 lagu berbeda.", "TAP / ", " UNTUK LANJUT", "TIMELINE"],
+    "07-evolution": ["MY EVOLUTION", "DIBANDING PERIODE SEBELUMNYA", "Menit dengar", "9.063", "+66%", "Total putar", "3.021", "Waktu di app", "163jam", "+59%", "Loop replay", "477x", "16% dari putaran", "Artis andalan: HONNE. Tiap device yang login dengan akun Google yang sama ikut menambah angka ini.", "TAP / ", " UNTUK LANJUT", "EVOLUTION"],
+    "02-minutes": ["MY MINUTES LISTENED", "9.063", "MENIT", "Setara 151 jam 3 menit di dalam app — dari buka Chiroot sampai lagu terakhir, digabung dari semua device yang login.", "WAKTU DI APP", "163jam", "LAGU DIPUTAR", "3.021", "DI-LOOP ULANG", "477", "ARTIS UNIK", "5", "TAP / ", " UNTUK LANJUT", "MINUTES"],
+    "05-top-song": ["MY TOP SONG", "DAY 1", "HONNE", "TOTAL PLAYS", "876", "DI-LOOP", "141x", "TOP 29% DARI TOTAL WAKTU DENGAR KAMU", "TAP / ", " UNTUK LANJUT", "TOP SONG"],
+    "04-top-artists": ["MY TOP ARTISTS", "SIAPA YANG PALING SERING KAMU PUTAR", "1", "H", "HONNE", "2.628 menit", "876x", "2", "Her's", "2.211 menit", "737x", "3", "LA", "Lily Allen", "1.797 menit", "599x", "4", "MT", "Malcolm Todd", "1.383 menit", "461x", "5", "C", "Coldplay", "1.044 menit", "348x", "TAP / ", " UNTUK LANJUT", "TOP ARTISTS"],
+    "09-outro": ["TOP ARTISTS", "1", "HONNE", "2", "Her's", "3", "Lily Allen", "4", "Malcolm Todd", "5", "Coldplay", "TOP SONGS", "Day 1", "Harvey", "Smile", "Sweet Boy", "Hymn for the Weekend", "MINUTES LISTENED", "9.063", "TAHUN 2025 · 163 jam di Chiroot · 3.021 putaran", "Buka Player", "TAP / ", " UNTUK LANJUT", "RECAP"],
+    "03-top-songs": ["MY TOP SONGS", "TAHUN 2025 · DIURUTKAN DARI MENIT DENGAR", "1", "Day 1", "HONNE", "876x", "2", "Harvey", "Her's", "737x", "3", "Smile", "Lily Allen", "599x", "4", "Sweet Boy", "Malcolm Todd", "461x", "5", "Hymn for the Weekend", "Coldplay", "348x", "TAP / ", " UNTUK LANJUT", "TOP SONGS"]
+  }
+}
