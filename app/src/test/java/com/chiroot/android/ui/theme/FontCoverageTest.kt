@@ -88,7 +88,7 @@ class FontCoverageTest {
     }
 
     @Test
-    fun `coverage font family routes each character to a real family`() {
+    fun `coverage resolver routes each character to a real family`() {
         val family = ChirootTypeface
         // Covered: primary first, fallbacks after.
         val latin = family.familiesFor("Angka 9.063")
@@ -98,6 +98,9 @@ class FontCoverageTest {
         val arrow = family.familiesFor('\u2192'.code)
         assertEquals(ChirootFallbacks, arrow)
         assertTrue("fallbacks must be declared", ChirootFallbacks.isNotEmpty())
+        // A string the primary can draw needs no fallback family at all.
+        assertTrue(family.primaryCovers("Chiroot · 9.063 — 2025"))
+        assertFalse(family.primaryCovers("Chiroot \u2192"))
     }
 
     @Test

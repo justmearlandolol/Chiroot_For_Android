@@ -140,7 +140,15 @@ fun YearlyRecapPlayer(
         }
 
         if (reduceMotion) {
-            SlideHost(slide, recap, animation, index, preview, onOpenPlayer) { index = it }
+            SlideHost(
+                slide = slide,
+                recap = recap,
+                animation = animation,
+                index = index,
+                preview = preview,
+                onOpenPlayer = onOpenPlayer,
+                onSelect = { index = it }
+            )
         } else {
             AnimatedContent(
                 targetState = index,

@@ -55,7 +55,7 @@ val PlusJakartaSans: FontFamily get() = ChirootSans
 /**
  * Codepoint ranges actually present in `plus_jakarta_sans_regular.ttf` (229 codepoints).
  *
- * Generated from the font's cmap, not typed by hand. [CoverageFontFamily] uses it to decide,
+ * Generated from the font's cmap, not typed by hand. [CoverageResolver] uses it to decide,
  * per character, whether Plus Jakarta Sans can draw the glyph; everything else goes to
  * [ChirootFallbacks]. `FontCoverageTest` re-reads the TTF and fails if this table drifts.
  */
@@ -102,38 +102,45 @@ fun plusJakartaCoversText(text: String): Boolean =
     text.codePoints().allMatch { plusJakartaCoverage(it) }
 
 /**
- * A [FontFamily] that resolves per character: Plus Jakarta Sans where it has the glyph, an
- * explicit fallback family where it does not.
+ * Resolves, per character, which families should be tried.
  *
- * Compose's `FontFamily(fonts...)` picks a *font by weight*, not by codepoint coverage, so a
- * missing glyph escapes to the platform fallback chain. Resolving the list here makes the
- * fallback deterministic and lets a unit test assert which family a given character lands in.
+ * Compose's `FontFamily(fonts...)` picks a *font by weight*, not by codepoint coverage, and
+ * `FontFamily` is sealed, so a family that falls back per glyph cannot be expressed by
+ * subclassing it. This helper makes the decision explicit and testable instead; call sites that
+ * need to guarantee coverage (user-supplied titles, translated copy) can ask it directly.
+ *
+ * For the normal UI the bundled subset already covers every string the app prints, and the
+ * glyphs it cannot draw are rendered as vectors. `FontCoverageTest` enforces both facts.
  *
  * @param primary bundled fonts, in weight order.
  * @param fallbacks families tried after [primary] when the glyph is absent.
+ * @param coverage codepoint predicate; defaults to the generated cmap table.
  */
-class CoverageFontFamily(
-    private val primary: FontFamily,
-    private val fallbacks: List<FontFamily>,
+class CoverageResolver(
+    val primary: FontFamily,
+    val fallbacks: List<FontFamily>,
     private val coverage: (Int) -> Boolean = ::plusJakartaCoverage
-) : FontFamily() {
+) {
 
-    /** Families to try, in order, for [codePoint]. Always non-empty. */
+    /** Families to try, in order, for a single [codePoint]. Always non-empty. */
     fun familiesFor(codePoint: Int): List<FontFamily> =
         if (coverage(codePoint)) listOf(primary) + fallbacks else fallbacks
 
-    /** Families to try for a whole string: primary first, then fallbacks. */
+    /** Families to try for a whole string: primary first, fallbacks appended when needed. */
     fun familiesFor(text: String): List<FontFamily> {
         val needsFallback = text.codePoints().anyMatch { !coverage(it) }
         return if (needsFallback) listOf(primary) + fallbacks else listOf(primary)
     }
+
+    /** True when the primary family alone can draw [text]. */
+    fun primaryCovers(text: String): Boolean = text.codePoints().allMatch { coverage(it) }
 }
 
 /**
- * The family the app renders with. Typed as the concrete class so the resolution helpers stay
- * reachable from tests and from future per-span fallback logic.
+ * The app's coverage resolver: Plus Jakarta Sans first, explicit fallbacks after it.
+ * The rendered family is [PlusJakartaSans]; this object answers "could the font draw this?".
  */
-val ChirootTypeface = CoverageFontFamily(
+val ChirootTypeface = CoverageResolver(
     primary = ChirootSans,
     fallbacks = ChirootFallbacks
 )
