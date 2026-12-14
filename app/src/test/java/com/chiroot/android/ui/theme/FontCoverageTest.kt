@@ -90,10 +90,9 @@ class FontCoverageTest {
     @Test
     fun `coverage resolver routes each character to a real family`() {
         val family = ChirootTypeface
-        // Covered: primary first, fallbacks after.
+        // Covered by the subset: the primary family alone is enough, no fallback needed.
         val latin = family.familiesFor("Angka 9.063")
-        assertEquals(1 + ChirootFallbacks.size, latin.size)
-        assertEquals(ChirootSans, latin.first())
+        assertEquals(listOf(ChirootSans), latin)
         // Not covered: fallbacks only, so the missing glyph cannot reach the primary family.
         val arrow = family.familiesFor('\u2192'.code)
         assertEquals(ChirootFallbacks, arrow)

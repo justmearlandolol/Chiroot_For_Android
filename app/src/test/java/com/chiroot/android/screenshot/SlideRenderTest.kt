@@ -39,7 +39,8 @@ import java.io.File
 class SlideRenderTest {
 
     private val recap = YearlyRecap.placeholderPreview
-    private val rendered = mutableListOf<String>()
+    /** (file stem, byte size) for every slide that was written. */
+    private val rendered = mutableListOf<Pair<String, Long>>()
 
     /** name -> strings observed in the composed tree, written to the JSON sidecar. */
     private val renderedTexts = mutableMapOf<String, List<String>>()
@@ -95,7 +96,7 @@ class SlideRenderTest {
             ?: File("build/reports/recap-slides").apply { mkdirs() }
         val out = File(dir, "$name.png")
         out.outputStream().use { stream -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream) }
-        rendered += "${out.absolutePath} (${out.length()} bytes)"
+        rendered += name to out.length()
     }
 
     @After
@@ -107,7 +108,7 @@ class SlideRenderTest {
         dir.resolve("_render-status.txt").writeText(
             buildString {
                 appendLine("rendered=${rendered.size}/9")
-                rendered.forEach { appendLine(it) }
+                rendered.forEach { appendLine("${it.first}.png (${it.second} bytes)") }
             }
         )
         // Structured sidecar the Python verifier reads. Hand-rolled JSON: the test classpath
@@ -118,27 +119,25 @@ class SlideRenderTest {
                 appendLine("  \"rendered\": ${rendered.size},")
                 appendLine("  \"expected\": 9,")
                 appendLine("  \"slides\": [")
-                rendered.forEachIndexed { i, path ->
-                    val name = path.substringAfterLast('/').removeSuffix(".png")
-                    val size = path.substringAfterLast("(").removeSuffix(" bytes)").trim()
+                rendered.forEachIndexed { i, entry ->
                     val comma = if (i == rendered.lastIndex) "" else ","
-                    appendLine("    {\"name\": \"$name\", \"bytes\": $size}$comma")
+                    appendLine("    {\"name\": \"${entry.first}\", \"bytes\": ${entry.second}}$comma")
                 }
                 appendLine("  ],")
                 appendLine("  \"texts\": {")
-                rendered.forEachIndexed { i, path ->
-                    val name = path.substringAfterLast('/').removeSuffix(".png")
-                    val texts = renderedTexts[name].orEmpty().map { it.replace("\\", "\\\\").replace("\"", "\\\"") }
+                rendered.forEachIndexed { i, entry ->
+                    val texts = renderedTexts[entry.first].orEmpty()
+                        .map { it.replace("\\", "\\\\").replace("\"", "\\\"") }
                     val body = texts.joinToString(", ") { "\"$it\"" }
                     val comma = if (i == rendered.lastIndex) "" else ","
-                    appendLine("    \"$name\": [$body]$comma")
+                    appendLine("    \"${entry.first}\": [$body]$comma")
                 }
                 appendLine("  }")
                 appendLine("}")
             }
         )
         println("HARNESS_AFTER rendered=${rendered.size}")
-        rendered.forEach { println("HARNESS_RENDERED=$it") }
+        rendered.forEach { println("HARNESS_RENDERED=${it.first}.png (${it.second} bytes)") }
     }
 
     private fun settled() = SlideAnimation(reduceMotion = true)
@@ -153,21 +152,73 @@ class SlideRenderTest {
      * verifier treats "no text captured" as a build failure rather than a pass.
      */
     private fun collectRenderedTexts(view: android.view.View, out: MutableList<String>) {
-        val owner = sequenceOf("getSemanticsOwner", "getUnmergedSemanticsOwner")
-            .mapNotNull { name ->
-                runCatching { view.javaClass.getMethod(name).invoke(view) }.getOrNull()
-            }
-            .firstOrNull() ?: error("no semantics owner on ${view.javaClass.simpleName}")
+        // Path 1: Compose semantics. Preferred because it yields the exact strings Compose
+        // composed. AndroidComposeView owns the SemanticsOwner but exposes it only through
+        // internal members, so search the view tree reflectively.
+        if (runCatching { collectFromSemantics(view, out) }.isSuccess && out.isNotEmpty()) return
+
+        // Path 2: the accessibility tree, which is a public Android API and mirrors the same
+        // text for every node Compose publishes.
+        out.clear()
+        runCatching { collectFromAccessibility(view, out) }
+            .onFailure { println("HARNESS_TEXT_ACCESSIBILITY_FAILURE ${it.message?.take(200)}") }
+
+        if (out.isEmpty()) {
+            println("HARNESS_TEXT_DEBUG views=" + viewTree(view).joinToString { it.javaClass.simpleName })
+            error("could not read rendered text from ${view.javaClass.simpleName}")
+        }
+    }
+
+    private fun viewTree(root: android.view.View): List<android.view.View> =
+        listOf(root) + ((root as? android.view.ViewGroup)?.let { group ->
+            (0 until group.childCount).flatMap { viewTree(group.getChildAt(it)) }
+        } ?: emptyList())
+
+    private fun collectFromSemantics(view: android.view.View, out: MutableList<String>) {
+        val owner = viewTree(view).firstNotNullOfOrNull { candidate ->
+            sequenceOf("getSemanticsOwner", "getUnmergedSemanticsOwner")
+                .mapNotNull { name ->
+                    runCatching { candidate.javaClass.getMethod(name).invoke(candidate) }.getOrNull()
+                }
+                .firstOrNull()
+        } ?: error("no semantics owner")
 
         val root = sequenceOf("getUnmergedRootSemanticsNode", "getRootSemanticsNode")
             .mapNotNull { name ->
-                runCatching {
-                    owner.javaClass.getMethod(name).invoke(owner) as? SemanticsNode
-                }.getOrNull()
+                runCatching { owner.javaClass.getMethod(name).invoke(owner) as? SemanticsNode }.getOrNull()
             }
-            .firstOrNull() ?: error("no semantics root on ${owner.javaClass.simpleName}")
-
+            .firstOrNull() ?: error("no semantics root")
         collectTexts(root, out)
+    }
+
+    /** Walks the AccessibilityNodeInfo tree; works without touching Compose internals. */
+    private fun collectFromAccessibility(view: android.view.View, out: MutableList<String>) {
+        val provider = viewTree(view).firstNotNullOfOrNull { it.accessibilityNodeProvider }
+            ?: error("no accessibility node provider")
+        val host = android.view.accessibility.AccessibilityNodeInfo.obtain(view)
+        try {
+            walkAccessibility(provider, host, out, depth = 0)
+        } finally {
+            host.recycle()
+        }
+    }
+
+    private fun walkAccessibility(
+        provider: android.view.accessibility.AccessibilityNodeProvider,
+        node: android.view.accessibility.AccessibilityNodeInfo,
+        out: MutableList<String>,
+        depth: Int
+    ) {
+        if (depth > 40) return
+        node.text?.toString()?.takeIf { it.isNotBlank() }?.let { out += it }
+        node.contentDescription?.toString()?.takeIf { it.isNotBlank() }?.let { out += it }
+        for (i in 0 until node.childCount) {
+            val childId = node.getChildId(i)
+            if (childId == android.view.accessibility.AccessibilityNodeInfo.UNDEFINED_ITEM_ID) continue
+            val child = provider.createAccessibilityNodeInfo(childId) ?: continue
+            walkAccessibility(provider, child, out, depth + 1)
+            child.recycle()
+        }
     }
 
     /** Walks the semantics tree and keeps every distinct Text/EditableText value. */

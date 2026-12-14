@@ -158,10 +158,19 @@ def main() -> int:
 
     # --- text assertions -------------------------------------------------------------
     texts: dict[str, list[str]] = (status or {}).get("texts", {}) or {}
+    # Distinguish "the harness could not read text" (tooling) from "the slide printed the
+    # wrong text" (product). Both fail, but they must be reported differently: a tooling gap
+    # must never be mistaken for a passing visual check.
+    non_empty = {k: v for k, v in texts.items() if v}
     if not texts:
         problems.append(
             "no rendered text was captured (_render-status.json has no texts). "
             "Text regressions cannot be detected, so this counts as a failure."
+        )
+    elif not non_empty:
+        problems.append(
+            "text extraction produced no strings for any slide: the verifier cannot check copy. "
+            "This is a harness defect, not a visual pass."
         )
     else:
         for name, required in REQUIRED.items():
