@@ -11,7 +11,7 @@ import com.chiroot.android.feature.recap.yearly.SlideAnimation
 import com.chiroot.android.feature.recap.yearly.SlideHost
 import com.chiroot.android.feature.recap.yearly.YearlySlide
 import com.chiroot.android.ui.theme.ChirootTheme
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -39,11 +39,6 @@ import java.io.File
 class SlideRenderTest {
 
     private val recap = YearlyRecap.placeholderPreview
-    /** (file stem, byte size) for every slide that was written. */
-    private val rendered = mutableListOf<Pair<String, Long>>()
-
-    /** name -> strings observed in the composed tree, written to the JSON sidecar. */
-    private val renderedTexts = mutableMapOf<String, List<String>>()
 
     /** 360x720dp at xxhdpi = 1080x2160px, the same aspect as the reference PNGs. */
     private val widthPx = 1080
@@ -99,45 +94,61 @@ class SlideRenderTest {
         rendered += name to out.length()
     }
 
-    @After
-    fun report() {
-        if (System.getProperty("chiroot.renderSlides") != "true") return
-        val dir = File("app/build/reports/recap-slides").apply { mkdirs() }
-            .takeIf { it.canWrite() }
-            ?: File("build/reports/recap-slides").apply { mkdirs() }
-        dir.resolve("_render-status.txt").writeText(
-            buildString {
-                appendLine("rendered=${rendered.size}/9")
-                rendered.forEach { appendLine("${it.first}.png (${it.second} bytes)") }
-            }
-        )
-        // Structured sidecar the Python verifier reads. Hand-rolled JSON: the test classpath
-        // has no serialisation library and pulling one in for a status file is not worth it.
-        dir.resolve("_render-status.json").writeText(
-            buildString {
-                appendLine("{")
-                appendLine("  \"rendered\": ${rendered.size},")
-                appendLine("  \"expected\": 9,")
-                appendLine("  \"slides\": [")
-                rendered.forEachIndexed { i, entry ->
-                    val comma = if (i == rendered.lastIndex) "" else ","
-                    appendLine("    {\"name\": \"${entry.first}\", \"bytes\": ${entry.second}}$comma")
+    companion object {
+        /** (file stem, byte size) for every slide that was written. */
+        private val rendered = mutableListOf<Pair<String, Long>>()
+
+        /** name -> strings observed in the composed tree, written to the JSON sidecar. */
+        private val renderedTexts = mutableMapOf<String, List<String>>()
+
+        /**
+         * Writes the status files once, after all nine tests ran.
+         *
+         * This used to be a per-test `@After`, which meant each test overwrote the file and the
+         * verifier only ever saw the last slide. `@AfterClass` on a `@JvmStatic` member of the
+         * companion is what makes the whole set observable.
+         */
+        @AfterClass
+        @JvmStatic
+        fun report() {
+            if (System.getProperty("chiroot.renderSlides") != "true") return
+            val dir = File("app/build/reports/recap-slides").apply { mkdirs() }
+                .takeIf { it.canWrite() }
+                ?: File("build/reports/recap-slides").apply { mkdirs() }
+            dir.resolve("_render-status.txt").writeText(
+                buildString {
+                    appendLine("rendered=${rendered.size}/9")
+                    rendered.forEach { appendLine("${it.first}.png (${it.second} bytes)") }
                 }
-                appendLine("  ],")
-                appendLine("  \"texts\": {")
-                rendered.forEachIndexed { i, entry ->
-                    val texts = renderedTexts[entry.first].orEmpty()
-                        .map { it.replace("\\", "\\\\").replace("\"", "\\\"") }
-                    val body = texts.joinToString(", ") { "\"$it\"" }
-                    val comma = if (i == rendered.lastIndex) "" else ","
-                    appendLine("    \"${entry.first}\": [$body]$comma")
+            )
+            // Structured sidecar the Python verifier reads. Hand-rolled JSON: the test classpath
+            // has no serialisation library and pulling one in for a status file is not worth it.
+            dir.resolve("_render-status.json").writeText(
+                buildString {
+                    appendLine("{")
+                    appendLine("  \"rendered\": ${rendered.size},")
+                    appendLine("  \"expected\": 9,")
+                    appendLine("  \"slides\": [")
+                    rendered.forEachIndexed { i, entry ->
+                        val comma = if (i == rendered.lastIndex) "" else ","
+                        appendLine("    {\"name\": \"${entry.first}\", \"bytes\": ${entry.second}}$comma")
+                    }
+                    appendLine("  ],")
+                    appendLine("  \"texts\": {")
+                    rendered.forEachIndexed { i, entry ->
+                        val texts = renderedTexts[entry.first].orEmpty()
+                            .map { it.replace("\\", "\\\\").replace("\"", "\\\"") }
+                        val body = texts.joinToString(", ") { "\"$it\"" }
+                        val comma = if (i == rendered.lastIndex) "" else ","
+                        appendLine("    \"${entry.first}\": [$body]$comma")
+                    }
+                    appendLine("  }")
+                    appendLine("}")
                 }
-                appendLine("  }")
-                appendLine("}")
-            }
-        )
-        println("HARNESS_AFTER rendered=${rendered.size}")
-        rendered.forEach { println("HARNESS_RENDERED=${it.first}.png (${it.second} bytes)") }
+            )
+            println("HARNESS_AFTER rendered=${rendered.size}")
+            rendered.forEach { println("HARNESS_RENDERED=${it.first}.png (${it.second} bytes)") }
+        }
     }
 
     private fun settled() = SlideAnimation(reduceMotion = true)
