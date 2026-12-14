@@ -73,3 +73,24 @@ the UI is drawn as a vector instead:
 
 Tests assert the app never depends on those codepoints; see
 `app/src/test/java/com/chiroot/android/ui/theme/FontCoverageTest.kt`.
+
+## Fallback for glyphs outside the subset
+
+The supplied file is a 229-codepoint subset. Compose does **not** fall back between families
+inside one `FontFamily`, so a missing glyph used to reach Android's platform fallback and pick
+whatever the OEM ships. From Phase 2.1 the fallback is explicit:
+
+* `PlusJakartaCoverage` in `ui/theme/Fonts.kt` lists the codepoint ranges the TTFs actually
+  contain. It is generated from the font's cmap, not typed by hand.
+* `ChirootFallbacks` declares the families used when a codepoint is absent
+  (`FontFamily.SansSerif`, then `FontFamily.Default`).
+* `CoverageFontFamily.familiesFor(codePoint)` resolves, per character, which families to try:
+  the report font first for covered characters, the fallback list only for uncovered ones.
+
+`FontCoverageTest` re-reads the TTF cmap and fails if the table drifts, and asserts that Latin
+and the punctuation the UI prints (`—`, `·`, `×`, `…`, curly quotes) stay on Plus Jakarta Sans
+while arrows/stars/triangles route to the fallback.
+
+The app still draws those marks as vectors rather than text (the footer arrow, the star, the
+sparkle). The fallback exists so that a user's own data — a song title with an emoji, or copy
+added by a translator — can never render as tofu.

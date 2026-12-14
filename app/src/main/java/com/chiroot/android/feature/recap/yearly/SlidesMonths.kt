@@ -106,9 +106,7 @@ fun MonthsSlide(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "Total ${NumberFormat.thousands(recap.totalListeningMinutes)} menit · " +
-                    "${NumberFormat.thousands(recap.totalPlays)} putaran · " +
-                    "${recap.uniqueTrackCount} lagu berbeda.",
+                text = ReportCopy.monthsFootnote(recap),
                 style = ReportType.Footnote,
                 color = Color.White.copy(alpha = 0.86f),
                 modifier = Modifier.slideIn(animation.row(2))

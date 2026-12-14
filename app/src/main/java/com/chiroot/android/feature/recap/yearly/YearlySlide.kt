@@ -34,6 +34,23 @@ enum class YearlySlide(
      */
     val isLightStage: Boolean get() = this == TopSong || this == Words
 
+    /**
+     * File name stem used by the render harness and by `yearly-0N.png`.
+     * Keeping it here means the harness cannot drift from the slide list.
+     */
+    val fileStem: String
+        get() = when (this) {
+            Hero -> "01-hero"
+            Minutes -> "02-minutes"
+            TopSongs -> "03-top-songs"
+            TopArtists -> "04-top-artists"
+            TopSong -> "05-top-song"
+            Words -> "06-words"
+            Evolution -> "07-evolution"
+            Months -> "08-months"
+            Outro -> "09-outro"
+        }
+
     companion object {
         val all: List<YearlySlide> = entries.toList()
         const val COUNT = 9

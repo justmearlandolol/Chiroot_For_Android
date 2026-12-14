@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.sp
  * device: the native recap matches the reference cap heights, not just the nominal
  * CSS `clamp()` values. See `docs/TYPOGRAPHY_SPEC.md` for the measurement table.
  */
+/** Plus Jakarta Sans, with the explicit fallback families documented in `Fonts.kt`. */
 private val Sans = PlusJakartaSans
 
 val ChirootTypography = Typography(

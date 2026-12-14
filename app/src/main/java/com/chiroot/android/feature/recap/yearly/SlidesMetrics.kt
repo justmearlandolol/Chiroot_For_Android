@@ -88,7 +88,7 @@ fun MinutesSlide(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = minutesLead(recap),
+                    text = ReportCopy.minutesLead(recap),
                     style = ReportType.Lead,
                     color = Color.White.copy(alpha = 0.86f),
                     modifier = Modifier
@@ -132,13 +132,6 @@ fun MinutesSlide(
             }
         }
     }
-}
-
-private fun minutesLead(recap: YearlyRecap): String {
-    val hours = recap.totalListeningHours
-    val minutes = recap.totalListeningRemainderMinutes
-    return "Setara $hours jam $minutes menit di dalam app — dari buka Chiroot sampai lagu " +
-        "terakhir, digabung dari semua device yang login."
 }
 
 @Composable
@@ -213,12 +206,27 @@ fun TopSongsSlide(
                     title = track.title,
                     subtitle = track.artistName,
                     metric = "${NumberFormat.thousands(track.plays)}x",
+                    artwork = RowArtwork.Track(track.title),
                     modifier = Modifier.slideIn(animation.row(index + 1))
                 )
                 if (index < 4) Spacer(Modifier.height(13.dp))
             }
         }
     }
+}
+
+/**
+ * Which artwork a ranked row shows.
+ *
+ * Explicit on purpose: the artists slide used to pass a *track* title and silently borrowed
+ * cover art, which produced correct-looking rows with the wrong image.
+ */
+internal sealed interface RowArtwork {
+    /** Song row: resolves the report's cover art for this exact title, else a monogram. */
+    data class Track(val title: String) : RowArtwork
+
+    /** Artist row: portrait when one exists, else a monogram. Never a song cover. */
+    data class Artist(val name: String) : RowArtwork
 }
 
 @Composable
@@ -228,7 +236,7 @@ internal fun TrackRow(
     subtitle: String,
     metric: String,
     modifier: Modifier = Modifier,
-    artworkFor: String = title,
+    artwork: RowArtwork = RowArtwork.Track(title),
     subMetric: String? = null
 ) {
     Row(
@@ -246,7 +254,12 @@ internal fun TrackRow(
             modifier = Modifier.widthIn(min = 22.dp)
         )
         Spacer(Modifier.widthIn(min = 8.dp))
-        CoverArt(title = artworkFor, size = 34.dp, cornerRadius = 8.dp, seed = title)
+        when (artwork) {
+            is RowArtwork.Track ->
+                CoverArt(title = artwork.title, size = 34.dp, cornerRadius = 8.dp, seed = title)
+            is RowArtwork.Artist ->
+                ArtistArt(artistName = artwork.name, size = 34.dp, cornerRadius = 8.dp)
+        }
         Spacer(Modifier.widthIn(min = 10.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -321,13 +334,12 @@ fun TopArtistsSlide(
             )
             Spacer(Modifier.height(10.dp))
             recap.topArtists.take(5).forEachIndexed { index, artist ->
-                val artworkTitle = recap.topTracks.getOrNull(index)?.title ?: artist.name
                 TrackRow(
                     rank = artist.rank,
                     title = artist.name,
                     subtitle = "${NumberFormat.thousands(artist.listeningMinutes)} menit",
                     metric = "${NumberFormat.thousands(artist.plays)}x",
-                    artworkFor = artworkTitle,
+                    artwork = RowArtwork.Artist(artist.name),
                     modifier = Modifier
                         .widthIn(max = 316.dp)
                         .slideIn(animation.row(index + 1))
@@ -410,9 +422,8 @@ fun TopSongSlide(
                 }
                 Spacer(Modifier.height(14.dp))
                 ReportLabel(
-                    text = top?.shareOfListeningPercent?.let {
-                        "Top ${it.toInt()}% dari total waktu dengar kamu"
-                    } ?: "Belum ada data untuk lagu nomor satu.",
+                    text = ReportCopy.topShareNote(recap)
+                        ?: "Belum ada data untuk lagu nomor satu.",
                     style = ReportType.H2Sub,
                     color = Color(0xFF0D0D10).copy(alpha = 0.80f),
                     align = androidx.compose.ui.text.style.TextAlign.Center,
@@ -522,10 +533,9 @@ fun WordsSlide(
                 if (index < 2) Spacer(Modifier.height(10.dp))
             }
             Spacer(Modifier.height(14.dp))
-            recap.busiestDay?.let { day ->
+            ReportCopy.busiestDayNote(recap)?.let { note ->
                 Text(
-                    text = "Hari paling ramai: ${day.dayOfWeek}, ${day.date.shortIdDate()} — " +
-                        "${day.listeningMinutes} menit.",
+                    text = note,
                     style = ReportType.Footnote,
                     color = Color(0xFF0D0D10).copy(alpha = 0.84f),
                     modifier = Modifier.slideIn(animation.row(4))

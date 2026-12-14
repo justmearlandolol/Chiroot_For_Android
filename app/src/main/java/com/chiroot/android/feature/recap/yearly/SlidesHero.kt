@@ -81,7 +81,7 @@ fun HeroSlide(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = heroSubtitle(recap),
+                    text = ReportCopy.heroSubtitle(recap),
                     style = ReportType.HeroSub,
                     color = Color.White.copy(alpha = 0.84f),
                     modifier = Modifier.slideIn(animation.row(2))
@@ -96,7 +96,7 @@ fun HeroSlide(
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = heroPill(tight, recap),
+                        text = ReportCopy.heroPill(recap, tight),
                         style = ReportType.Pill,
                         color = Color.White
                     )
@@ -104,21 +104,6 @@ fun HeroSlide(
                 Spacer(Modifier.height(if (tight) 18.dp else 40.dp))
             }
         }
-    }
-}
-
-private fun heroSubtitle(recap: YearlyRecap): String {
-    val period = "JANUARI — DESEMBER"
-    val minutes = NumberFormat.thousands(recap.totalListeningMinutes)
-    return "$period · $minutes menit didengarkan"
-}
-
-private fun heroPill(tight: Boolean, recap: YearlyRecap): String {
-    val plays = NumberFormat.thousands(recap.totalPlays)
-    return if (tight) {
-        "$plays putar · ${recap.uniqueTrackCount} lagu"
-    } else {
-        "$plays kali putar · ${recap.uniqueTrackCount} lagu · ${recap.uniqueArtistCount} artis"
     }
 }
 
@@ -192,12 +177,8 @@ fun EvolutionSlide(
                 modifier = Modifier.slideIn(animation.row(4))
             )
             Spacer(Modifier.height(12.dp))
-            val anchor = recap.topArtists.firstOrNull()?.name
             Text(
-                text = buildString {
-                    if (anchor != null) append("Artis andalan: $anchor. ")
-                    append("Tiap device yang login dengan akun Google yang sama ikut menambah angka ini.")
-                },
+                text = ReportCopy.evolutionNote(recap),
                 style = ReportType.Footnote,
                 color = Color.White.copy(alpha = 0.78f),
                 modifier = Modifier.slideIn(animation.row(4))
@@ -327,8 +308,7 @@ fun OutroSlide(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "TAHUN ${recap.year} · ${recap.totalListeningHours} jam di Chiroot · " +
-                    "${NumberFormat.thousands(recap.totalPlays)} putaran",
+                text = ReportCopy.outroNote(recap),
                 style = ReportType.OutroNote,
                 color = Color.White.copy(alpha = 0.76f),
                 modifier = Modifier.slideIn(animation.row(3))

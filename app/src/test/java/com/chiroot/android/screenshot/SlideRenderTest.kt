@@ -4,17 +4,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.findViewTreeSemanticsOwner
 import com.chiroot.android.data.model.YearlyRecap
-import com.chiroot.android.feature.recap.yearly.EvolutionSlide
-import com.chiroot.android.feature.recap.yearly.HeroSlide
-import com.chiroot.android.feature.recap.yearly.MinutesSlide
-import com.chiroot.android.feature.recap.yearly.MonthsSlide
-import com.chiroot.android.feature.recap.yearly.OutroSlide
 import com.chiroot.android.feature.recap.yearly.SlideAnimation
-import com.chiroot.android.feature.recap.yearly.TopArtistsSlide
-import com.chiroot.android.feature.recap.yearly.TopSongSlide
-import com.chiroot.android.feature.recap.yearly.TopSongsSlide
-import com.chiroot.android.feature.recap.yearly.WordsSlide
+import com.chiroot.android.feature.recap.yearly.SlideHost
+import com.chiroot.android.feature.recap.yearly.YearlySlide
 import com.chiroot.android.ui.theme.ChirootTheme
 import org.junit.After
 import org.junit.Test
@@ -34,8 +29,9 @@ import java.io.File
  * calls time out. Instead the slide is hosted in a plain [ComposeView], a few frames are
  * pumped through the main looper, and the view is drawn into a [Bitmap].
  *
- * It is a *harness*, not an assertion suite: rendering problems never fail the app build
- * (the Gradle task is separate and CI marks it `continue-on-error`).
+ * It is a *harness*: it produces evidence, not verdicts. The verdict lives in
+ * `tools/verify_renders.py`, which fails CI when a render is missing, blank, longer the wrong
+ * size, prints copy the reference does not, or uses a glyph the bundled font cannot draw.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -44,6 +40,9 @@ class SlideRenderTest {
 
     private val recap = YearlyRecap.placeholderPreview
     private val rendered = mutableListOf<String>()
+
+    /** name -> strings observed in the composed tree, written to the JSON sidecar. */
+    private val renderedTexts = mutableMapOf<String, List<String>>()
 
     /** 360x720dp at xxhdpi = 1080x2160px, the same aspect as the reference PNGs. */
     private val widthPx = 1080
@@ -74,6 +73,17 @@ class SlideRenderTest {
         }
         view.layout(0, 0, widthPx, heightPx)
 
+        // Snapshot the strings the tree actually composes. The verifier checks these against
+        // the report copy, so a wrong number fails CI instead of merely looking odd.
+        val texts = mutableListOf<String>()
+        runCatching {
+            val owner = findViewTreeSemanticsOwner(view)
+            collectTexts(owner?.rootSemanticsNode, texts)
+        }.onFailure { println("HARNESS_TEXT_FAILURE name=$name ${it.message?.take(200)}") }
+        val distinctTexts = texts.distinct()
+        renderedTexts[name] = distinctTexts
+        distinctTexts.forEach { println("HARNESS_TEXT=$name|$it") }
+
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         try {
             view.draw(Canvas(bitmap))
@@ -102,19 +112,86 @@ class SlideRenderTest {
                 rendered.forEach { appendLine(it) }
             }
         )
+        // Structured sidecar the Python verifier reads. Hand-rolled JSON: the test classpath
+        // has no serialisation library and pulling one in for a status file is not worth it.
+        dir.resolve("_render-status.json").writeText(
+            buildString {
+                appendLine("{")
+                appendLine("  \"rendered\": ${rendered.size},")
+                appendLine("  \"expected\": 9,")
+                appendLine("  \"slides\": [")
+                rendered.forEachIndexed { i, path ->
+                    val name = path.substringAfterLast('/').removeSuffix(".png")
+                    val size = path.substringAfterLast("(").removeSuffix(" bytes)").trim()
+                    val comma = if (i == rendered.lastIndex) "" else ","
+                    appendLine("    {\"name\": \"$name\", \"bytes\": $size}$comma")
+                }
+                appendLine("  ],")
+                appendLine("  \"texts\": {")
+                rendered.forEachIndexed { i, path ->
+                    val name = path.substringAfterLast('/').removeSuffix(".png")
+                    val texts = renderedTexts[name].orEmpty().map { it.replace("\\", "\\\\").replace("\"", "\\\"") }
+                    val body = texts.joinToString(", ") { "\"$it\"" }
+                    val comma = if (i == rendered.lastIndex) "" else ","
+                    appendLine("    \"$name\": [$body]$comma")
+                }
+                appendLine("  }")
+                appendLine("}")
+            }
+        )
         println("HARNESS_AFTER rendered=${rendered.size}")
         rendered.forEach { println("HARNESS_RENDERED=$it") }
     }
 
     private fun settled() = SlideAnimation(reduceMotion = true)
 
-    @Test fun slide01_hero() = render("01-hero") { HeroSlide(recap, settled()) }
-    @Test fun slide02_minutes() = render("02-minutes") { MinutesSlide(recap, settled()) }
-    @Test fun slide03_topSongs() = render("03-top-songs") { TopSongsSlide(recap, settled()) }
-    @Test fun slide04_topArtists() = render("04-top-artists") { TopArtistsSlide(recap, settled()) }
-    @Test fun slide05_topSong() = render("05-top-song") { TopSongSlide(recap, settled()) }
-    @Test fun slide06_words() = render("06-words") { WordsSlide(recap, settled()) }
-    @Test fun slide07_evolution() = render("07-evolution") { EvolutionSlide(recap, settled()) }
-    @Test fun slide08_months() = render("08-months") { MonthsSlide(recap, settled()) }
-    @Test fun slide09_outro() = render("09-outro") { OutroSlide(recap, settled(), onOpenPlayer = null) }
+    /** Walks the semantics tree and keeps every distinct Text/EditableText value. */
+    private fun collectTexts(node: androidx.compose.ui.semantics.SemanticsNode?, out: MutableList<String>) {
+        if (node == null) return
+        val config = node.config
+        if (config.contains(androidx.compose.ui.semantics.SemanticsProperties.Text)) {
+            config[androidx.compose.ui.semantics.SemanticsProperties.Text]
+                .map { it.text }
+                .filter { it.isNotBlank() }
+                .forEach { out += it }
+        }
+        if (config.contains(androidx.compose.ui.semantics.SemanticsProperties.EditableText)) {
+            val editable = config[androidx.compose.ui.semantics.SemanticsProperties.EditableText]
+            if (editable.text.isNotBlank()) out += editable.text
+        }
+        node.children.forEach { collectTexts(it, out) }
+    }
+
+    /**
+     * Renders through the *production* frame, so the progress rail, the footer hint and the
+     * per-slide chrome ink are part of the comparison against `yearly-0N.png`. Skipping the
+     * frame was why the previous renders could look right while the shipped chrome was untested.
+     */
+    private fun slide(index: Int) = render(YearlySlide.entries[index].fileStem) {
+        val s = YearlySlide.entries[index]
+        SlideHost(
+            slide = s,
+            recap = recap,
+            animation = settled(),
+            index = index,
+            preview = false,
+            onOpenPlayer = null,
+            onSelect = {},
+            // Deterministic chrome insets: Robolectric has no real window insets, and the
+            // reference PNGs put the rail ~13dp and the footer ~26dp from the edges.
+            chromeInsets = androidx.compose.foundation.layout.PaddingValues(
+                top = 13.dp, bottom = 26.dp
+            )
+        )
+    }
+
+    @Test fun slide01_hero() = slide(0)
+    @Test fun slide02_minutes() = slide(1)
+    @Test fun slide03_topSongs() = slide(2)
+    @Test fun slide04_topArtists() = slide(3)
+    @Test fun slide05_topSong() = slide(4)
+    @Test fun slide06_words() = slide(5)
+    @Test fun slide07_evolution() = slide(6)
+    @Test fun slide08_months() = slide(7)
+    @Test fun slide09_outro() = slide(8)
 }

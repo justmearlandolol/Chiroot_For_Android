@@ -22,17 +22,27 @@ Source: `yearly-03.png` (864×1728, a 2.4× capture of a 360dp viewport) and
 
 | Output | Source region | Stored at | Size |
 |---|---|---|---|
-| `cover_day_1.png` | `yearly-03` row 1 tile, `y 588–663`, `x 118–193` (76px, inner 70px after corner trim) | `res/drawable-nodpi` | 192×192 |
+| `cover_day_1.png` | `cover_day_1_large.png`, centre square at native resolution (no upscale) | `res/drawable-nodpi` | 392×392 |
 | `cover_harvey.png` | `yearly-03` row 2 tile | `res/drawable-nodpi` | 192×192 |
 | `cover_smile.png` | `yearly-03` row 3 tile | `res/drawable-nodpi` | 192×192 |
 | `cover_sweet_boy.png` | `yearly-03` row 4 tile | `res/drawable-nodpi` | 192×192 |
 | `cover_hymn.png` | `yearly-03` row 5 tile | `res/drawable-nodpi` | 192×192 |
 | `cover_day_1_large.png` | `yearly-05` poster art, `y 468–859`, `x 234–663` | `res/drawable-nodpi` | 430×392 |
 
-Tiles were upscaled with Lanczos from 70×70 to 192×192. That is an honest upscale of the
-only source available; it is sharp at the 34dp row size and acceptable at the 214dp poster
-size. If the original `covers/` files are supplied later, drop them in at the same names
-and the app picks them up with no code change — `ReportCover` maps song title → drawable.
+Resolution, stated plainly: the reference PNGs are 864px wide, so each song tile in them is
+only 76px. Nothing in the upload contains the original `assets/covers/*` files at source
+resolution, and the reference HTML points at `assets/covers/day-1.png` etc. that were not
+included. So:
+
+* `cover_day_1.png` is now a **392×392 native crop of the 430×392 poster** — the same artwork at
+  5× the area of the old 192×192 upscale, with no interpolation at all.
+* The other four tiles stay at 192×192 (Lanczos from the 76px reference tile). They are shown
+  at 34dp (~102px at 3×), where 192px is sufficient; they are not stretched to poster size.
+* `cover_day_1_large.png` (430×392) is still the poster and is displayed at 214dp (~642px at
+  3×), so it remains the one visibly soft asset. Replacing it needs the original artwork.
+
+If the original `covers/` files are supplied later, drop them in at the same names and the app
+picks them up with no code change — `ReportCover` maps song title → drawable.
 
 ## Mapping rules
 
@@ -50,8 +60,12 @@ Anything else (a real user's own top songs) falls back to `MonogramTile`, a two-
 with the title's initials. This is deliberate: showing the Day 1 artwork next to an
 unrelated song would be wrong, and fabricating album art would be worse.
 
-Artist rows (slide 4) use the artwork of the same-position top track, matching the
-published report, which also repeats the song covers for the artist list.
+Artist rows (slide 4) do **not** use song covers. Phase 2.1 removed the positional reuse
+(`topTracks[index]`) that put "Day 1" artwork next to HONNE: it looked right for the demo data
+and was semantically wrong for any real recap where an artist's top song is not the same song.
+Artist art now resolves through its own table, `ArtistPortraits`, and falls back to a monogram
+tile. That table is empty until real artist portraits are supplied; the reference report shows
+song covers there only because its sample data has one track per artist.
 
 ## Artwork ported from the published SVG
 

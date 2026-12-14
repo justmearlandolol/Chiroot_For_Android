@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,9 +52,16 @@ fun YearlySlideFrame(
     modifier: Modifier = Modifier,
     preview: Boolean = false,
     ink: Color = Color.White,
+    /**
+     * Chrome insets. Production uses the window's safe drawing insets; the render harness
+     * passes an explicit value because a Robolectric activity has no real window insets and
+     * would otherwise draw the rail/footer under the status bar - or not at all.
+     */
+    insets: PaddingValues? = null,
     content: @Composable () -> Unit
 ) {
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val windowInsets = WindowInsets.safeDrawing.asPaddingValues()
+    val insets = insets ?: windowInsets
     Box(
         modifier
             .fillMaxSize()

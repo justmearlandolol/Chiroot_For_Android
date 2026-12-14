@@ -221,14 +221,15 @@ fun YearlyRecapPlayer(
 }
 
 @Composable
-private fun SlideHost(
+internal fun SlideHost(
     slide: YearlySlide,
     recap: YearlyRecap,
     animation: SlideAnimation,
     index: Int,
     preview: Boolean,
     onOpenPlayer: (() -> Unit)?,
-    onSelect: (Int) -> Unit
+    onSelect: (Int) -> Unit,
+    chromeInsets: androidx.compose.foundation.layout.PaddingValues? = null
 ) {
     YearlySlideFrame(
         slideIndex = index,
@@ -238,7 +239,8 @@ private fun SlideHost(
         onSelectSlide = onSelect,
         preview = preview,
         // Yellow slides need black chrome: the reference switches rail/footer ink.
-        ink = if (slide.isLightStage) Color(0xFF101013) else Color.White
+        ink = if (slide.isLightStage) Color(0xFF101013) else Color.White,
+        insets = chromeInsets
     ) {
         when (slide) {
             YearlySlide.Hero -> HeroSlide(recap, animation)

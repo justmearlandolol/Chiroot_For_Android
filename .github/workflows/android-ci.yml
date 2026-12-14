@@ -82,6 +82,9 @@ jobs:
           path: app/build/robolectric-offline
           key: robolectric-${{ runner.os }}-14-robolectric-10818077-i6
 
+      # The harness itself must not fail the pipeline for infrastructure reasons (registry
+      # 429s, SDK flake). It records its own result, and the *verification* step below is a hard
+      # gate: a missing render, a blank bitmap, wrong copy or an undrawable glyph fails the job.
       - name: Render recap slides (visual harness)
         if: always()
         continue-on-error: true
@@ -119,6 +122,7 @@ jobs:
           mkdir -p recap-renders
           find . -path "*recap-slides*" -name "*.png" -exec cp {} recap-renders/ \; 2>/dev/null || true
           find . -path "*recap-slides*" -name "_render-status.txt" -exec cp {} recap-renders/ \; 2>/dev/null || true
+          find . -path "*recap-slides*" -name "_render-status.json" -exec cp {} recap-renders/ \; 2>/dev/null || true
           ls -la recap-renders || true
 
       - name: Upload recap slide renders
@@ -131,6 +135,27 @@ jobs:
             app/build/reports/recap-slides
             build/reports/recap-slides
           if-no-files-found: warn
+
+      - name: Verify recap renders (hard gate)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          python3 tools/verify_renders.py 2>&1 | tee verify-renders.log
+          status=${PIPESTATUS[0]}
+          grep -E "^::error" verify-renders.log | while IFS= read -r line; do
+            echo "$line"
+          done
+          {
+            echo "### Recap render verification"
+            echo '```'
+            cat verify-renders.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=render gate::recap render verification failed (exit $status)"
+          fi
+          exit "$status"
 
       - name: Summarise render run
         if: always()
@@ -174,6 +199,7 @@ jobs:
           if compgen -G "$GITHUB_WORKSPACE/recap-renders/*.png" > /dev/null; then
             mkdir -p renders
             cp "$GITHUB_WORKSPACE"/recap-renders/*.png renders/
+            cp "$GITHUB_WORKSPACE"/recap-renders/_render-status.json renders/ 2>/dev/null || true
           fi
           git checkout -q -b ci-reports
           git add -A

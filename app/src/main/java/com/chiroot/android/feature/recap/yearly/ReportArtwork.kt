@@ -5,17 +5,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntSize
 
 /**
@@ -162,66 +157,46 @@ fun ArtistsTunnel(progress: Float, modifier: Modifier = Modifier) {
 }
 
 /**
- * Slide 5 (top song): the published report stacks rainbow tunnels *behind* a yellow stage.
- * It alternates two tunnel palettes (blue/violet and cyan/azure) at full-bleed scale and
- * then lays the yellow gradient on top, which produces the striped cadence in yearly-05.
+ * Slide 5 (top song): the reference's concentric rounded-rectangle bands.
+ *
+ * Ported 1:1 from the inline SVG in the published report (viewBox 1080x1920). The artwork is
+ * **thirteen stroked rounded rects** whose stroke colours cycle blue / violet / cyan / azure,
+ * each with its own opacity, plus a `rcshade` gradient at 0.16. The preview PNG shows vertical
+ * stripe fields because the tunnel is cropped by `slice` and overlapped by the poster; there is
+ * no second, shrunken tunnel pass.
+ *
+ * The previous implementation drew two interleaved passes with 0.88-0.92 alpha, which produced
+ * a dense, muddy stripe field that did not match the reference.
  */
+private val BandColors = listOf(
+    Color(0xFF2B2BFF), // blue-violet
+    Color(0xFF7C5CFF), // violet
+    Color(0xFF00DCC8), // cyan
+    Color(0xFF19B3FF)  // azure
+)
+
 @Composable
-fun TopSongStripes(progress: Float, modifier: Modifier = Modifier) {
+fun TopSongBands(progress: Float, modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
         drawRect(Color(0xFF2B2BFF))
         inDesignSpace { s, o ->
-            // Two interleaved tunnel passes give the reference's stripe cadence. Colours are
-            // opaque: stacking translucent rings produced a muddy grey that the reference
-            // never shows.
             TunnelRings.forEachIndexed { i, r ->
-                val t = (progress * 1.2f - i * 0.012f).coerceIn(0f, 1f)
+                val t = (progress * 1.25f - i * 0.014f).coerceIn(0f, 1f)
                 if (t <= 0f) return@forEachIndexed
-                val color = when (i % 4) {
-                    0 -> Color(0xFF2B2BFF)
-                    1 -> Color(0xFF00DCC8)
-                    2 -> Color(0xFF7C5CFF)
-                    else -> Color(0xFF19B3FF)
-                }
                 drawRoundRect(
-                    color = color.copy(alpha = 0.92f * t),
+                    color = BandColors[i % BandColors.size].copy(alpha = TunnelOpacities[i] * t),
                     topLeft = o + Offset(r.x, r.y) * s,
                     size = Size(r.w * s, r.h * s),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(r.radius * s),
                     style = Stroke(width = r.stroke * s)
                 )
             }
-            TunnelRings.forEachIndexed { i, r ->
-                val t = (progress * 1.2f - 0.05f - i * 0.012f).coerceIn(0f, 1f)
-                if (t <= 0f) return@forEachIndexed
-                val shrunk = Ring(
-                    r.x + 20f, r.y + 16f, r.w - 52f, r.h - 44f,
-                    r.stroke * 0.8f, (r.radius * 0.8f).coerceAtLeast(6f)
-                )
-                val color = when (i % 4) {
-                    0 -> Color(0xFF00E36B)
-                    1 -> Color(0xFFFFE600)
-                    2 -> Color(0xFF19B3FF)
-                    else -> Color(0xFF7C5CFF)
-                }
-                drawRoundRect(
-                    color = color.copy(alpha = 0.88f * t),
-                    topLeft = o + Offset(shrunk.x, shrunk.y) * s,
-                    size = Size(shrunk.w * s, shrunk.h * s),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(shrunk.radius * s),
-                    style = Stroke(width = shrunk.stroke * s)
-                )
-            }
-            // Yellow stage wash stays light so the bands keep their saturation.
+            // rcshade at 0.16 - a light wash, not a heavy one: the bands must stay saturated.
             drawRect(
                 brush = Brush.verticalGradient(
-                    listOf(
-                        Color(0xFFFFE600).copy(alpha = 0.30f),
-                        Color(0xFFFFD21F).copy(alpha = 0.22f),
-                        Color(0xFFF2B705).copy(alpha = 0.30f)
-                    ),
-                    startY = 0f,
-                    endY = DesignH * s
+                    0f to Color.Black.copy(alpha = 0.25f * 0.16f),
+                    0.45f to Color.Black.copy(alpha = 0.05f * 0.16f),
+                    1f to Color.Black.copy(alpha = 0.55f * 0.16f)
                 ),
                 topLeft = o,
                 size = Size(DesignW * s, DesignH * s)
@@ -229,6 +204,14 @@ fun TopSongStripes(progress: Float, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * Kept as an alias so existing call sites and the render harness keep compiling; the
+ * implementation is now [TopSongBands]. Prefer [TopSongBands] in new code.
+ */
+@Composable
+fun TopSongStripes(progress: Float, modifier: Modifier = Modifier) =
+    TopSongBands(progress, modifier)
 
 /** Slide 3 / 6 / 8: the pixel "chevron" of translucent squares hugging the top edge. */
 @Composable
@@ -263,15 +246,28 @@ private val ChevronSquares = listOf(
 )
 
 /**
- * Slides 1, 7, 9: blurred vinyl ellipses with white highlight rings over a black base,
- * plus the reference's bottom fade so type stays legible. Geometry is the SVG's, including
- * each ellipse's rotation and highlight offset.
+ * Slides 1, 7, 9: blurred vinyl discs with a white highlight ring, over near-black.
+ *
+ * Ported from the report SVG, including the parts the first port missed:
+ *
+ *  * discs are filled with a *linear* gradient (`rg`, 45deg), not a radial one;
+ *  * each disc sits in `<g filter="feGaussianBlur stdDeviation=22">`, so the disc has soft,
+ *    feathered edges instead of a hard ellipse outline;
+ *  * the highlight is a separate ellipse at `cy + 40`, `fill="none"`,
+ *    `stroke="#ffffff" stroke-width="7"` inside a second `stdDeviation=7` blur;
+ *  * one `rcshade` gradient at the SVG's own opacity closes the composition.
+ *
+ * Compose has no vector blur, so the blur is reproduced with concentric feathered passes:
+ * a few broad low-alpha strokes for the 22 blur and a few tighter ones for the 7 blur. This
+ * is an approximation - the silhouette is right and the falloff is smooth, but it is not a
+ * true gaussian - so the harness records it as a known deviation.
  */
 @Composable
 fun VinylScene(
     ellipses: List<VinylEllipse>,
     progress: Float,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    shadeOpacity: Float = 0.42f
 ) {
     Canvas(modifier.fillMaxSize()) {
         drawRect(Color(0xFF050506))
@@ -281,102 +277,68 @@ fun VinylScene(
                 if (t <= 0f) return@forEachIndexed
                 val centre = o + Offset(e.cx, e.cy) * s
                 rotate(e.rotate, pivot = centre) {
-                    // Clip to the ellipse first, then paint a radial gradient inside it: the
-                    // gradient supplies the blur-like falloff, the clip guarantees the disc
-                    // shape. Painting the gradient without a clip produced a crescent.
-                    val ovalTopLeft = o + Offset(e.cx - e.rx, e.cy - e.ry) * s
-                    val ovalSize = Size(e.rx * 2f * s, e.ry * 2f * s)
-                    clipPath(Path().apply { addOval(Rect(ovalTopLeft, ovalSize)) }) {
+                    // --- disc: linear gradient + feathered edge (blur 22) ---
+                    val discTopLeft = o + Offset(e.cx - e.rx, e.cy - e.ry) * s
+                    val discSize = Size(e.rx * 2f * s, e.ry * 2f * s)
+                    val discBrush = Brush.linearGradient(
+                        0f to e.from.copy(alpha = e.opacity * t),
+                        1f to e.to.copy(alpha = e.opacity * t),
+                        start = discTopLeft,
+                        end = o + Offset(e.cx + e.rx, e.cy + e.ry) * s
+                    )
+                    // Feathered rim: wide, low-alpha strokes shrink the perceived edge hardness.
+                    val feather = listOf(
+                        0.30f to 1.00f, 0.24f to 0.94f, 0.19f to 0.88f,
+                        0.15f to 0.82f, 0.11f to 0.76f, 0.08f to 0.70f
+                    )
+                    feather.forEach { (alpha, inset) ->
                         drawOval(
-                            brush = Brush.radialGradient(
-                                0.00f to e.from.copy(alpha = e.opacity * t),
-                                0.62f to e.to.copy(alpha = e.opacity * 0.95f * t),
-                                0.88f to e.to.copy(alpha = e.opacity * 0.55f * t),
-                                1.00f to e.to.copy(alpha = e.opacity * 0.10f * t)
+                            brush = discBrush,
+                            topLeft = Offset(
+                                discTopLeft.x + discSize.width * (1f - inset) / 2f,
+                                discTopLeft.y + discSize.height * (1f - inset) / 2f
                             ),
-                            topLeft = ovalTopLeft,
-                            size = ovalSize
+                            size = Size(discSize.width * inset, discSize.height * inset),
+                            alpha = alpha * t
                         )
                     }
-                    // Highlight ring: three strokes of decreasing alpha stand in for the
-                    // blurred white ellipse stroke.
-                    val ringTopLeft = o + Offset(e.cx - e.hlRx, e.cy + 40f - e.hlRy) * s
-                    val ringSize = Size(e.hlRx * 2f * s, e.hlRy * 2f * s)
-                    listOf(0.32f to 3.5f, 0.20f to 7f, 0.09f to 13f).forEach { (a, w) ->
+                    // Solid core keeps the disc readable instead of becoming a grey blob.
+                    drawOval(
+                        brush = discBrush,
+                        topLeft = Offset(
+                            discTopLeft.x + discSize.width * 0.11f,
+                            discTopLeft.y + discSize.height * 0.11f
+                        ),
+                        size = Size(discSize.width * 0.78f, discSize.height * 0.78f)
+                    )
+
+                    // --- highlight: fill=none, stroke 7, blur 7, opacity 0.5 ---
+                    val hlTopLeft = o + Offset(e.cx - e.hlRx, e.cy + 40f - e.hlRy) * s
+                    val hlSize = Size(e.hlRx * 2f * s, e.hlRy * 2f * s)
+                    listOf(0.26f to 4f, 0.15f to 8f, 0.07f to 14f).forEach { (a, w) ->
                         drawOval(
                             color = Color.White.copy(alpha = a * t),
-                            topLeft = ringTopLeft,
-                            size = ringSize,
+                            topLeft = hlTopLeft,
+                            size = hlSize,
                             style = Stroke(width = w * s)
                         )
                     }
                 }
             }
-            // Bottom fade (SVG linearGradient rcfade): type legibility.
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0.18f to Color.Transparent,
-                    0.52f to Color.Black.copy(alpha = 0.62f),
-                    0.78f to Color.Black.copy(alpha = 0.90f),
-                    1f to Color.Black.copy(alpha = 0.97f)
-                ),
-                topLeft = o,
-                size = Size(DesignW * s, DesignH * s)
-            )
-            // Shade (SVG rcshade) at 0.42 for the hero family.
-            drawRect(
-                brush = Brush.verticalGradient(
-                    listOf(
-                        Color.Black.copy(alpha = 0.25f),
-                        Color.Black.copy(alpha = 0.05f),
-                        Color.Black.copy(alpha = 0.55f)
+            if (shadeOpacity > 0f) {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.25f * shadeOpacity),
+                        0.45f to Color.Black.copy(alpha = 0.05f * shadeOpacity),
+                        1f to Color.Black.copy(alpha = 0.55f * shadeOpacity)
                     ),
-                    startY = 0f,
-                    endY = DesignH * s
-                ),
-                topLeft = o,
-                size = Size(DesignW * s, DesignH * s)
-            )
+                    topLeft = o,
+                    size = Size(DesignW * s, DesignH * s)
+                )
+            }
         }
     }
 }
-
-data class VinylEllipse(
-    val cx: Float,
-    val cy: Float,
-    val rx: Float,
-    val ry: Float,
-    val hlRx: Float,
-    val hlRy: Float,
-    val rotate: Float,
-    val opacity: Float,
-    val from: Color,
-    val to: Color
-)
-
-/** yearly-01 / yearly-09 hero discs. */
-val HeroVinyl = listOf(
-    VinylEllipse(209f, 167f, 641f, 218f, 398f, 74f, -19f, 0.93f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
-    VinylEllipse(147f, 532f, 648f, 222f, 402f, 75f, 10f, 0.76f, Color(0xFFFF7A2F), Color(0xFF5C0424)),
-    VinylEllipse(160f, 645f, 516f, 185f, 320f, 63f, 9f, 0.84f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
-    VinylEllipse(838f, 969f, 599f, 254f, 371f, 87f, 7f, 0.80f, Color(0xFFFF7A2F), Color(0xFF5C0424))
-)
-
-/** yearly-09 outro repeats the hero art with slightly different discs. */
-val OutroVinyl = listOf(
-    VinylEllipse(209f, 171f, 405f, 141f, 251f, 48f, 0f, 0.94f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
-    VinylEllipse(212f, 463f, 505f, 137f, 313f, 46f, -3f, 0.99f, Color(0xFFFF7A2F), Color(0xFF5C0424)),
-    VinylEllipse(249f, 788f, 603f, 216f, 374f, 74f, -32f, 0.88f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
-    VinylEllipse(693f, 886f, 448f, 220f, 278f, 75f, -27f, 0.90f, Color(0xFFFF7A2F), Color(0xFF5C0424))
-)
-
-/** yearly-07 evolution discs: red/orange, heavier red bias. */
-val EvolutionVinyl = listOf(
-    VinylEllipse(209f, 209f, 583f, 184f, 361f, 62f, -15f, 0.86f, Color(0xFFFF3B1F), Color(0xFFC9102F)),
-    VinylEllipse(787f, 450f, 476f, 203f, 295f, 69f, -25f, 0.97f, Color(0xFFFF8A3D), Color(0xFF5C0424)),
-    VinylEllipse(261f, 750f, 481f, 186f, 298f, 63f, 40f, 0.87f, Color(0xFFFF3B1F), Color(0xFFC9102F)),
-    VinylEllipse(452f, 994f, 636f, 199f, 394f, 68f, 8f, 0.75f, Color(0xFFFF8A3D), Color(0xFF5C0424))
-)
 
 /** Vertical page wash used by slides 2/3/4/5/6/8 before artwork is enabled. */
 fun reportBackground(start: Color, mid: Color, end: Color): Brush =

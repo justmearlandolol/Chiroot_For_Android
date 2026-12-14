@@ -1,5 +1,6 @@
 package com.chiroot.android.ui.theme
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,6 +55,51 @@ class FontCoverageTest {
         return noBlock.replace(Regex("//.*"), "")
     }
 
+    /**
+     * The coverage table in `Fonts.kt` decides which characters route to the fallback family.
+     * If it drifts from the actual TTF, the app routes glyphs to the wrong font: either a tofu
+     * box (table says covered, font cannot draw) or an off-brand glyph (table says missing,
+     * font could have drawn it). This test re-reads the font's cmap and compares.
+     */
+    @Test
+    fun `plus jakarta coverage table matches the shipped font`() {
+        val font = File("src/main/res/font/plus_jakarta_sans_regular.ttf")
+        assertTrue("font missing", font.isFile)
+        val actual = readCmap(font)
+        assertTrue("cmap looks empty (${actual.size} codepoints)", actual.size > 200)
+
+        val inTable = PlusJakartaCoverage.flatMap { it.toList() }.toSet()
+        val wrong = actual.filterNot { it in inTable }.take(10)
+        assertTrue("font can draw codepoints the table omits: $wrong", wrong.isEmpty())
+
+        val extra = inTable.filterNot { it in actual }.take(10)
+        assertTrue("table claims codepoints the font lacks: $extra", extra.isEmpty())
+        assertEquals(actual.size, inTable.size)
+    }
+
+    @Test
+    fun `fallback family is used for glyphs the subset lacks`() {
+        // Latin and the punctuation the UI prints stay on the report font.
+        assertTrue(plusJakartaCoversText("Chiroot · 9.063 — 2025 ×"))
+        // Arrows, stars, checks, sparkles and triangles are outside the subset.
+        listOf('\u2192', '\u2605', '\u2713', '\u2726', '\u25B6').forEach { ch ->
+            assertFalse("U+${ch.code.toString(16)} should not be covered", plusJakartaCoverage(ch.code))
+        }
+    }
+
+    @Test
+    fun `coverage font family routes each character to a real family`() {
+        val family = ChirootTypeface
+        // Covered: primary first, fallbacks after.
+        val latin = family.familiesFor("Angka 9.063")
+        assertEquals(1 + ChirootFallbacks.size, latin.size)
+        assertEquals(ChirootSans, latin.first())
+        // Not covered: fallbacks only, so the missing glyph cannot reach the primary family.
+        val arrow = family.familiesFor('\u2192'.code)
+        assertEquals(ChirootFallbacks, arrow)
+        assertTrue("fallbacks must be declared", ChirootFallbacks.isNotEmpty())
+    }
+
     @Test
     fun `font resources are present for every weight the theme uses`() {
         val fontDir = File("src/main/res/font")
@@ -87,5 +133,43 @@ class FontCoverageTest {
             assertTrue("missing cover $name", file.isFile)
             assertTrue("$name is suspiciously small", file.length() > 10_000)
         }
+    }
+
+    /** Reads the format-4 cmap of a TrueType font: the codepoints the font can actually draw. */
+    private fun readCmap(file: File): List<Int> {
+        val data = file.readBytes()
+        fun u16(at: Int) = ((data[at].toInt() and 0xFF) shl 8) or (data[at + 1].toInt() and 0xFF)
+        fun u32(at: Int) = (u16(at) shl 16) or u16(at + 2)
+        val tables = u16(4)
+        var cmapOffset = -1
+        for (i in 0 until tables) {
+            val record = 12 + i * 16
+            val tag = String(data, record, 4, Charsets.US_ASCII)
+            if (tag == "cmap") cmapOffset = u32(record + 8)
+        }
+        assertTrue("no cmap table", cmapOffset >= 0)
+        val subTables = u16(cmapOffset + 2)
+        var best = -1
+        for (i in 0 until subTables) {
+            val record = cmapOffset + 4 + i * 8
+            val platform = u16(record)
+            val encoding = u16(record + 2)
+            val offset = cmapOffset + u32(record + 4)
+            val format = u16(offset)
+            val unicode = platform == 3 && encoding == 1
+            if (format == 4 && unicode) best = offset
+        }
+        assertTrue("no unicode cmap", best >= 0)
+        val segCount = u16(best + 6) / 2
+        val endBase = best + 14
+        val startBase = endBase + segCount * 2 + 2
+        val codes = mutableListOf<Int>()
+        for (i in 0 until segCount) {
+            val end = u16(endBase + i * 2)
+            val start = u16(startBase + i * 2)
+            if (start == 0xFFFF || start > end) continue
+            (start..end).forEach { codes += it }
+        }
+        return codes
     }
 }

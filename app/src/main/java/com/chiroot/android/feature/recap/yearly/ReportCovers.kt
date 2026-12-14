@@ -80,6 +80,63 @@ fun CoverArt(
 }
 
 /**
+ * Artist artwork.
+ *
+ * The report ships *song* artwork only. Its top-artists slide happens to show the same five
+ * images because the demo data has one track per artist, but an artist portrait is not a
+ * track cover, so the app never borrows one implicitly: an artist either has its own asset
+ * registered in [ArtistPortraits], or it falls back to a monogram tile that is visibly a
+ * fallback.
+ */
+data class ArtistPortrait(val artistKey: String, val drawable: Int)
+
+/**
+ * Real, artist-specific portraits. Empty until the originals ship: adding an entry requires
+ * an image of that artist, not one of their tracks. See docs/ASSET_INTEGRATION.md.
+ */
+val ArtistPortraits: List<ArtistPortrait> = emptyList()
+
+/**
+ * Resolves artwork for an artist name, or null when no portrait is registered.
+ *
+ * Deliberately independent of the track list: positional reuse of `topTracks[index]` is what
+ * previously put "Day 1" cover art next to HONNE on the artists slide.
+ */
+fun artistArtFor(artistName: String): ArtistPortrait? {
+    val normalised = artistName.trim().lowercase()
+    if (normalised.isEmpty()) return null
+    return ArtistPortraits.firstOrNull { it.artistKey == normalised }
+}
+
+/**
+ * Square artist image for ranked rows.
+ *
+ * Portrait when one is registered, otherwise an obvious monogram. It never falls back to a
+ * song cover, so title/artwork mismatches cannot silently reappear.
+ */
+@Composable
+fun ArtistArt(
+    artistName: String,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = 8.dp
+) {
+    val art = artistArtFor(artistName)
+    if (art != null) {
+        Image(
+            painter = painterResource(art.drawable),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(cornerRadius))
+        )
+    } else {
+        MonogramTile(text = artistName, size = size, modifier = modifier, cornerRadius = cornerRadius)
+    }
+}
+
+/**
  * Deliberate fallback for tracks the report has no artwork for: a two-tone tile with the
  * initials. It is obviously a placeholder - no fabricated album art.
  */

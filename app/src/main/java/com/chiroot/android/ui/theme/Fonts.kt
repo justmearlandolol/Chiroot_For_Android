@@ -23,10 +23,117 @@ import com.chiroot.android.R
  * relies on the font for those marks - they are drawn as vectors
  * (see `RecapChrome` star and the arrow drawn in `RecapFooter`).
  */
-val PlusJakartaSans = FontFamily(
+/**
+ * System families used when a codepoint is outside the bundled subset.
+ *
+ * The supplied Plus Jakarta Sans file is a 229-codepoint subset: it has full Latin-1 and the
+ * punctuation the UI uses (—, ·, ×, …, curly quotes), but no arrows, stars, checkmarks or
+ * triangles. Compose does not fall back between families in a [FontFamily], so a missing glyph
+ * silently reaches Android's platform fallback and picks whatever the OEM ships — which is how
+ * a device can render a symbol in a completely different style.
+ *
+ * Declaring these families explicitly makes the fallback intentional, ordered and testable.
+ * `FontFamily.Default` is Roboto/system; `SansSerif` covers the OEM's own sans stack.
+ */
+val ChirootFallbacks: List<FontFamily> = listOf(FontFamily.SansSerif, FontFamily.Default)
+
+/**
+ * The family the app actually renders with: Plus Jakarta Sans first, then the explicit
+ * fallbacks. See [ChirootFallbacks] for why this list exists.
+ */
+val ChirootSans: FontFamily = FontFamily(
     Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
     Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
     Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
     Font(R.font.plus_jakarta_sans_extrabold, FontWeight.ExtraBold)
+)
+
+/** Canonical name for the report font. Alias of [ChirootSans] so there is one definition. */
+val PlusJakartaSans: FontFamily get() = ChirootSans
+
+/**
+ * Codepoint ranges actually present in `plus_jakarta_sans_regular.ttf` (229 codepoints).
+ *
+ * Generated from the font's cmap, not typed by hand. [CoverageFontFamily] uses it to decide,
+ * per character, whether Plus Jakarta Sans can draw the glyph; everything else goes to
+ * [ChirootFallbacks]. `FontCoverageTest` re-reads the TTF and fails if this table drifts.
+ */
+val PlusJakartaCoverage: List<IntRange> = listOf(
+    0x000D..0x000D,
+    0x0020..0x007E,
+    0x00A0..0x00AC,
+    0x00AE..0x00FF,
+    0x0102..0x0102,
+    0x0131..0x0131,
+    0x0152..0x0153,
+    0x02C6..0x02C6,
+    0x02DA..0x02DA,
+    0x02DC..0x02DC,
+    0x0300..0x0301,
+    0x0303..0x0304,
+    0x0308..0x0309,
+    0x0323..0x0323,
+    0x2002..0x2002,
+    0x2009..0x2009,
+    0x200B..0x200B,
+    0x2013..0x2014,
+    0x2018..0x201A,
+    0x201C..0x201E,
+    0x2022..0x2022,
+    0x2026..0x2026,
+    0x2032..0x2033,
+    0x2039..0x203A,
+    0x2044..0x2044,
+    0x20AC..0x20AC,
+    0x2122..0x2122,
+    0x2191..0x2191,
+    0x2193..0x2193,
+    0x2212..0x2212,
+    0x2215..0x2215
+)
+
+/** True when the bundled subset can draw [codePoint] without hitting the platform fallback. */
+fun plusJakartaCoverage(codePoint: Int): Boolean =
+    PlusJakartaCoverage.any { codePoint in it }
+
+/** True when every codepoint in [text] is drawable by the bundled subset. */
+fun plusJakartaCoversText(text: String): Boolean =
+    text.codePoints().allMatch { plusJakartaCoverage(it) }
+
+/**
+ * A [FontFamily] that resolves per character: Plus Jakarta Sans where it has the glyph, an
+ * explicit fallback family where it does not.
+ *
+ * Compose's `FontFamily(fonts...)` picks a *font by weight*, not by codepoint coverage, so a
+ * missing glyph escapes to the platform fallback chain. Resolving the list here makes the
+ * fallback deterministic and lets a unit test assert which family a given character lands in.
+ *
+ * @param primary bundled fonts, in weight order.
+ * @param fallbacks families tried after [primary] when the glyph is absent.
+ */
+class CoverageFontFamily(
+    private val primary: FontFamily,
+    private val fallbacks: List<FontFamily>,
+    private val coverage: (Int) -> Boolean = ::plusJakartaCoverage
+) : FontFamily() {
+
+    /** Families to try, in order, for [codePoint]. Always non-empty. */
+    fun familiesFor(codePoint: Int): List<FontFamily> =
+        if (coverage(codePoint)) listOf(primary) + fallbacks else fallbacks
+
+    /** Families to try for a whole string: primary first, then fallbacks. */
+    fun familiesFor(text: String): List<FontFamily> {
+        val needsFallback = text.codePoints().anyMatch { !coverage(it) }
+        return if (needsFallback) listOf(primary) + fallbacks else listOf(primary)
+    }
+}
+
+/**
+ * The family the app renders with. Typed as the concrete class so the resolution helpers stay
+ * reachable from tests and from future per-span fallback logic.
+ */
+val ChirootTypeface = CoverageFontFamily(
+    primary = ChirootSans,
+    fallbacks = ChirootFallbacks
 )
