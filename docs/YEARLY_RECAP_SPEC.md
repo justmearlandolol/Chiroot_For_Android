@@ -47,17 +47,20 @@ Auto-advance durations mirror `data-duration`: 5600 / 8600 / 9000 / 8800 / 8800 
 - Text scales: the layout uses `maxWidth`-aware font sizes and no fixed-height text
   containers, so 200 % font scaling does not clip headlines.
 
-## 5. Typography (font licensing)
+## 5. Typography
 
-`Chiroot-Reports.zip` was expected to ship `Reports/assets/font.woff2` and
-`font-license.txt`. **Neither file was present in the provided uploads**, so the font
-cannot be redistributed. The app uses the platform sans (Roboto) with hand-tuned
-weight/tracking to match the report's typographic rhythm.
+The report font **is** integrated: Plus Jakarta Sans from `Fonts/font.woff2`, converted to
+five static weights and used across the whole app. Full procedure, licence handling and
+glyph gaps: [`FONT_INTEGRATION.md`](FONT_INTEGRATION.md).
 
-To adopt the real font once the license is available:
-1. Add `app/src/main/res/font/<family>.ttf` (only if the license permits redistribution).
-2. Point `com.chiroot.android.ui.theme.Type.kt` `Sans` at the new `FontFamily`.
-3. Re-check slides 1–9 for line-break changes; the hero uses two explicit lines.
+Sizes are not the CSS `clamp()` values — they are the cap heights measured from
+`yearly-01..09.png`, converted to `sp`. The measurement table lives in
+[`TYPOGRAPHY_SPEC.md`](TYPOGRAPHY_SPEC.md); `ReportType` in
+`feature/recap/yearly/ReportText.kt` is the single source of truth in code.
+
+Three marks the font subset cannot draw (arrow, star, sparkle) are vector primitives, not
+text. `FontCoverageTest` fails the build if a rendered string ever uses one of those
+codepoints.
 
 ## 6. Data honesty
 
