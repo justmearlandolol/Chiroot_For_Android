@@ -4,8 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.findViewTreeSemanticsOwner
 import com.chiroot.android.data.model.YearlyRecap
 import com.chiroot.android.feature.recap.yearly.SlideAnimation
 import com.chiroot.android.feature.recap.yearly.SlideHost
@@ -76,10 +76,8 @@ class SlideRenderTest {
         // Snapshot the strings the tree actually composes. The verifier checks these against
         // the report copy, so a wrong number fails CI instead of merely looking odd.
         val texts = mutableListOf<String>()
-        runCatching {
-            val owner = findViewTreeSemanticsOwner(view)
-            collectTexts(owner?.rootSemanticsNode, texts)
-        }.onFailure { println("HARNESS_TEXT_FAILURE name=$name ${it.message?.take(200)}") }
+        runCatching { collectRenderedTexts(view, texts) }
+            .onFailure { println("HARNESS_TEXT_FAILURE name=$name ${it.message?.take(200)}") }
         val distinctTexts = texts.distinct()
         renderedTexts[name] = distinctTexts
         distinctTexts.forEach { println("HARNESS_TEXT=$name|$it") }
@@ -145,8 +143,35 @@ class SlideRenderTest {
 
     private fun settled() = SlideAnimation(reduceMotion = true)
 
+
+    /**
+     * Reads the strings Compose actually produced, via the semantics owner of the [ComposeView].
+     *
+     * Reflection on purpose: `findViewTreeSemanticsOwner` and `ComposeView.semanticsOwner` are
+     * internal in this Compose version, so there is no supported entry point from test code.
+     * The candidate names are tried in order, and a total failure is reported loudly - the
+     * verifier treats "no text captured" as a build failure rather than a pass.
+     */
+    private fun collectRenderedTexts(view: android.view.View, out: MutableList<String>) {
+        val owner = sequenceOf("getSemanticsOwner", "getUnmergedSemanticsOwner")
+            .mapNotNull { name ->
+                runCatching { view.javaClass.getMethod(name).invoke(view) }.getOrNull()
+            }
+            .firstOrNull() ?: error("no semantics owner on ${view.javaClass.simpleName}")
+
+        val root = sequenceOf("getUnmergedRootSemanticsNode", "getRootSemanticsNode")
+            .mapNotNull { name ->
+                runCatching {
+                    owner.javaClass.getMethod(name).invoke(owner) as? SemanticsNode
+                }.getOrNull()
+            }
+            .firstOrNull() ?: error("no semantics root on ${owner.javaClass.simpleName}")
+
+        collectTexts(root, out)
+    }
+
     /** Walks the semantics tree and keeps every distinct Text/EditableText value. */
-    private fun collectTexts(node: androidx.compose.ui.semantics.SemanticsNode?, out: MutableList<String>) {
+    private fun collectTexts(node: SemanticsNode?, out: MutableList<String>) {
         if (node == null) return
         val config = node.config
         if (config.contains(androidx.compose.ui.semantics.SemanticsProperties.Text)) {
