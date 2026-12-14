@@ -2,6 +2,8 @@
 
 **Branch:** `arena/1e565ea9-chiroot-for-android`
 **Baseline:** `8514c99c80153d5ecf0fa90fcf4a810eb0551cde`
+**Final CI-verified commit:** `9aaab2e7288a1107f040ea7245b454f068ca8362`
+**Final CI run:** [49213922209](https://github.com/justmearlandolol/Chiroot_For_Android/actions/runs/49213922209) — `conclusion: success`
 **Scope:** P0/P1 corrections from the Phase 2 report. No Supabase, no auth, no Media3, no Rust,
 no schema/RLS/website changes, no merge to `main`.
 
@@ -136,18 +138,30 @@ is the mechanism that prevents tofu when user data or new copy needs a glyph out
 
 ## 4. Verification
 
-**CI:** run `49213359461` — `conclusion: success`, all steps green.
+**CI:** [run `49213922209`](https://github.com/justmearlandolol/Chiroot_For_Android/actions/runs/49213922209)
+at `9aaab2e7288a1107f040ea7245b454f068ca8362` — `conclusion: success`, **17/17 workflow steps
+successful** (plus 6/6 post steps).
 
 | Step | Result |
 |---|---|
 | Unit tests | success |
 | Assemble debug APK | success |
-| Render recap slides | success |
+| Cache Robolectric runtime jar | success |
+| Render recap slides (visual harness) | success |
+| Upload recap slide renders | success |
 | **Verify recap renders (hard gate)** | **success** |
-| Upload renders / reports / APK | success |
+| Summarise render run | success |
+| Publish render digest and renders | success |
+| Upload build logs / unit test reports / debug APK | success |
 
-Artifacts: `chiroot-debug-apk` 10,201,012 B · `recap-slide-renders` 5,488,137 B (9 PNG) ·
-`unit-test-reports` 20,446 B · `build-logs` 9,498 B.
+Artifacts (all unexpired, expire 2027-03-14):
+
+| Artifact | Size |
+|---|---|
+| `chiroot-debug-apk` | 10,200,925 B |
+| `recap-slide-renders` | 5,488,137 B (9 PNG) |
+| `unit-test-reports` | 20,416 B |
+| `build-logs` | 9,496 B |
 
 Harness status (`ci-reports:renders/_render-status.json`): `rendered: 9 / 9`, with text captured
 for every slide — including chrome (`TAP / ` + ` UNTUK LANJUT`, footer labels).
@@ -191,3 +205,17 @@ with artwork geometry and the feathered blur approximation rather than layout er
 5. `REQUIRED`/`FORBIDDEN` in the verifier are maintained by hand. They cover the copy that has
    regressed so far, not every string on every slide.
 6. No Supabase, auth, or playback work was started, by design.
+
+---
+
+## 6. CI metadata provenance
+
+The CI identifiers above were re-verified against the GitHub API for the final run:
+
+- `runs/49213922209` → `head_sha` `9aaab2e7288a1107f040ea7245b454f068ca8362`, `conclusion: success`.
+- `jobs` → one job, 23 steps, every step `success`; steps 1–17 are the workflow proper.
+- `artifacts` → the four sizes listed in §4, `expired: false`, expiry 2027-03-14.
+
+This section is documentation-only. The CI-verified commit is `9aaab2e…`; the commit that adds
+this correction sits on top of it on the same branch and does not alter code, so the verification
+result above still describes the code under test.
