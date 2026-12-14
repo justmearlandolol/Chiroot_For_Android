@@ -137,7 +137,7 @@ class SlideRenderTest {
                     appendLine("  \"texts\": {")
                     rendered.forEachIndexed { i, entry ->
                         val texts = renderedTexts[entry.first].orEmpty()
-                            .map { it.replace("\\", "\\\\").replace("\"", "\\\"") }
+                            .map { it.jsonEscape() }
                         val body = texts.joinToString(", ") { "\"$it\"" }
                         val comma = if (i == rendered.lastIndex) "" else ","
                         appendLine("    \"${entry.first}\": [$body]$comma")
@@ -148,6 +148,26 @@ class SlideRenderTest {
             )
             println("HARNESS_AFTER rendered=${rendered.size}")
             rendered.forEach { println("HARNESS_RENDERED=${it.first}.png (${it.second} bytes)") }
+        }
+
+        /**
+         * Minimal JSON string escaping. Slide titles legitimately contain newlines
+         * ("WORDS TO DESCRIBE\nAT THAT TIME"), and an unescaped control character makes the
+         * whole status file unparseable - which would read as a harness failure instead of a
+         * pass. Escapes the four structural characters plus every control code.
+         */
+        private fun String.jsonEscape(): String = buildString {
+            this@jsonEscape.forEach { ch ->
+                when {
+                    ch == '\\' -> append("\\\\")
+                    ch == '"' -> append("\\\"")
+                    ch == '\n' -> append("\\n")
+                    ch == '\r' -> append("\\r")
+                    ch == '\t' -> append("\\t")
+                    ch.code < 0x20 -> append("\\u%04x".format(ch.code))
+                    else -> append(ch)
+                }
+            }
         }
     }
 

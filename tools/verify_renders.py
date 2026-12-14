@@ -80,14 +80,38 @@ def png_size(path: str) -> tuple[int, int]:
     return struct.unpack(">II", header[16:24])
 
 
-def load_status(roots: list[str]) -> dict | None:
+def load_status(roots: list[str]) -> tuple[dict | None, str]:
+    """Loads the harness status. Returns (status, note) and never raises."""
     for root in roots:
-        for name in ("_render-status.json", "_render-status.txt"):
-            path = os.path.join(root, name)
-            if os.path.isfile(path) and name.endswith(".json"):
-                with open(path, encoding="utf-8") as handle:
-                    return json.load(handle)
-    return None
+        path = os.path.join(root, "_render-status.json")
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as handle:
+                return json.load(handle), ""
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            return None, f"_render-status.json is not valid JSON: {exc}"
+    return None, ""
+
+
+def texts_from_log(path: str) -> dict[str, list[str]]:
+    """Rebuilds per-slide text from the harness log when the JSON sidecar is unusable."""
+    collected: dict[str, list[str]] = {}
+    if not os.path.isfile(path):
+        return collected
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            marker = "HARNESS_TEXT="
+            if marker not in line:
+                continue
+            payload = line.split(marker, 1)[1].rstrip("\n")
+            stem, _, text = payload.partition("|")
+            if not text:
+                continue
+            bucket = collected.setdefault(stem, [])
+            if text not in bucket:
+                bucket.append(text)
+    return collected
 
 
 def find_renders(roots: list[str]) -> dict[str, str]:
@@ -117,7 +141,9 @@ def main() -> int:
         "app/app/build/reports/recap-slides",
     ]
     renders = find_renders(roots)
-    status = load_status(roots)
+    status, status_note = load_status(roots)
+    if status_note:
+        print(f"  note: {status_note}")
 
     problems: list[str] = []
     notes: list[str] = []
@@ -158,6 +184,15 @@ def main() -> int:
 
     # --- text assertions -------------------------------------------------------------
     texts: dict[str, list[str]] = (status or {}).get("texts", {}) or {}
+    if not any(texts.values()):
+        # The sidecar is missing or unparsable; the harness prints the same strings, so the
+        # verification can still run instead of failing blind.
+        for candidate in ("render.log", "recap-renders/render.log", "verify-renders.log"):
+            recovered = texts_from_log(candidate)
+            if recovered:
+                texts = recovered
+                notes.append(f"recovered rendered text from {candidate}")
+                break
     # Distinguish "the harness could not read text" (tooling) from "the slide printed the
     # wrong text" (product). Both fail, but they must be reported differently: a tooling gap
     # must never be mistaken for a passing visual check.
