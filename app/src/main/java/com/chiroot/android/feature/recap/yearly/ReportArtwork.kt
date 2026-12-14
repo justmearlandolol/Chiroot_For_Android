@@ -340,6 +340,44 @@ fun VinylScene(
     }
 }
 
+/** One vinyl disc from the report SVG: geometry, rotation, opacity and its linear gradient. */
+data class VinylEllipse(
+    val cx: Float,
+    val cy: Float,
+    val rx: Float,
+    val ry: Float,
+    val hlRx: Float,
+    val hlRy: Float,
+    val rotate: Float,
+    val opacity: Float,
+    val from: Color,
+    val to: Color
+)
+
+/** yearly-01 / yearly-09 hero discs. */
+val HeroVinyl = listOf(
+    VinylEllipse(209f, 167f, 641f, 218f, 398f, 74f, -19f, 0.93f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
+    VinylEllipse(147f, 532f, 648f, 222f, 402f, 75f, 10f, 0.76f, Color(0xFFFF7A2F), Color(0xFF5C0424)),
+    VinylEllipse(160f, 645f, 516f, 185f, 320f, 63f, 9f, 0.84f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
+    VinylEllipse(838f, 969f, 599f, 254f, 371f, 87f, 7f, 0.80f, Color(0xFFFF7A2F), Color(0xFF5C0424))
+)
+
+/** yearly-09 outro repeats the hero art with slightly different discs. */
+val OutroVinyl = listOf(
+    VinylEllipse(209f, 171f, 405f, 141f, 251f, 48f, 0f, 0.94f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
+    VinylEllipse(212f, 463f, 505f, 137f, 313f, 46f, -3f, 0.99f, Color(0xFFFF7A2F), Color(0xFF5C0424)),
+    VinylEllipse(249f, 788f, 603f, 216f, 374f, 74f, -32f, 0.88f, Color(0xFFFF2F7D), Color(0xFFB9104B)),
+    VinylEllipse(693f, 886f, 448f, 220f, 278f, 75f, -27f, 0.90f, Color(0xFFFF7A2F), Color(0xFF5C0424))
+)
+
+/** yearly-07 evolution discs: red/orange, heavier red bias. */
+val EvolutionVinyl = listOf(
+    VinylEllipse(209f, 209f, 583f, 184f, 361f, 62f, -15f, 0.86f, Color(0xFFFF3B1F), Color(0xFFC9102F)),
+    VinylEllipse(787f, 450f, 476f, 203f, 295f, 69f, -25f, 0.97f, Color(0xFFFF8A3D), Color(0xFF5C0424)),
+    VinylEllipse(261f, 750f, 481f, 186f, 298f, 63f, 40f, 0.87f, Color(0xFFFF3B1F), Color(0xFFC9102F)),
+    VinylEllipse(452f, 994f, 636f, 199f, 394f, 68f, 8f, 0.75f, Color(0xFFFF8A3D), Color(0xFF5C0424))
+)
+
 /** Vertical page wash used by slides 2/3/4/5/6/8 before artwork is enabled. */
 fun reportBackground(start: Color, mid: Color, end: Color): Brush =
     Brush.verticalGradient(listOf(start, mid, end))
