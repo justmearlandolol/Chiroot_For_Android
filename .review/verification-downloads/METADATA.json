@@ -1,0 +1,29 @@
+{
+  "kind": "Rebuilt working-tree snapshot, not the missing original archive",
+  "actual_HEAD": "889f59fe589e15205db967187cbdfa3a3d23e81e",
+  "branch": "arena/3129b886-chiroot-for-android",
+  "intended_Phase_2_1_baseline": "60c3be5bdae9917ec9d2046c4e27406414952c81",
+  "source_files": 118,
+  "auth_test_declarations": 34,
+  "required_files_verified": [
+    "gradlew",
+    "gradle/wrapper/gradle-wrapper.jar",
+    "gradle/wrapper/gradle-wrapper.properties",
+    "settings.gradle.kts",
+    "build.gradle.kts",
+    "gradle/libs.versions.toml",
+    "app/build.gradle.kts",
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/res/xml/backup_rules.xml",
+    "app/src/main/res/xml/data_extraction_rules.xml",
+    "app/src/test/java/com/chiroot/android/auth/AuthGatewayRaceTest.kt",
+    "app/src/test/java/com/chiroot/android/screenshot/SlideRenderTest.kt",
+    "tools/verify_renders.py"
+  ],
+  "warnings": [
+    "Original /tmp archive is unavailable; this ZIP is a rebuild and has a new checksum.",
+    "Sandbox Git metadata currently exposes initial HEAD 889f59f rather than prior 60c3be5. Git metadata was NOT reset; original source file contents were preserved. Baseline object is not locally available for independent comparison.",
+    "DO NOT run included .github/workflows/android-ci.yml: it force-pushes to ci-reports.",
+    "No tests/builds/workflows executed. No credentials/toolchain/dependency caches/build outputs bundled. Heuristic credential scan is not a formal secret audit."
+  ]
+}
